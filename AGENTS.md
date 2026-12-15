@@ -1,0 +1,59 @@
+# AGENTS.md — AI 修改契约
+
+本项目为本地 AI 工作台（localhost only）。**任何 AI 在修改本仓库前必须先读完本文件。** 本文件是权威约定，与聊天记录不一致时以本文件为准。
+
+## 1. 项目定位
+
+- 单用户、本机运行、不暴露到公网。
+- 多 provider LLM 网关（智谱 GLM / DeepSeek / 豆包，通用 OpenAI-compatible 协议）。
+- 可视化拖拽工作流编排：串行链、条件分支、工具调用（MCP）、定时批处理。
+- 全部能力由**配置文件**驱动，代码只负责解释为配置。新增 provider / 模型 / 流程不应改代码。
+
+## 2. 目录地图
+
+| 路径 | 职责 | 是否入库 |
+|---|---|---|
+| `config/*.json` | 应用与 provider 配置（含 schema） | 是 |
+| `config/*.local.json` | 用户本地覆盖（自定义 provider、端点） | 否 |
+| `.env.local` | 所有 API Key | 否 |
+| `apps/server/` | Express 后端：配置加载、provider 适配、运行引擎、SQLite | 是 |
+| `apps/web/` | React + Vite + TDesign 前端：拖拽编排、会话、日志 | 是 |
+| `packages/shared/` | 前后端共享类型与协议 | 是 |
+| `data/` | SQLite 数据库、日志、导出物 | 否 |
+| `knowledge/` | RAG 本地文档 | 否（README 除外） |
+| `docs/` | 架构、配置、路线图 | 是 |
+| `scripts/` | 维护与迁移脚本 | 是 |
+
+## 3. 修改约定（硬性）
+
+1. **配置优先**：能通过配置实现的，不改代码。新增供应商改 `config/providers.local.json`；改端口/路径改 `config/app.json`。
+2. **schema 先行**：修改 `config/*.json` 的结构前，先改 `config/schemas/*.schema.json`，并递增对应 `version`；改数据库结构必须先写 `scripts/migrations/00N-*.sql`，并递增 `app.json` 的 `database.schemaVersion`。schemaVersion 只增不减，不允许覆盖或删除已发布版本。
+3. **不碰密钥**：永远不要把 key 写进任何入库文件、日志、错误消息、测试用例或 commit message。日志中 key 必须脱敏。发现疑似泄露立即告知用户。
+4. **事件追加**：运行记录（会话消息、节点输入输出、工具调用）只能 append，不能 UPDATE/DELETE。修正靠追加新事件。回放/审计从事件日志派生。
+5. **边界清晰**：provider 适配层只做协议转换；编排引擎只做调度；工具调用只做执行与回传。不要在一个模块里混做两件事。
+6. **文档同步**：改了配置字段、API 路由或目录结构，必须同步更新 `docs/configuration.md` / `docs/architecture.md` / 本文件对应条目。
+7. **最小改动**：只改与任务直接相关的文件。不要顺手格式化无关代码、不要升级无关依赖、不要重写整个模块。
+
+## 4. 新增一个 Provider 的标准步骤
+
+1. 复制 `.env.example` 中对应行到 `.env.local`，填 key。
+2. 若为预设厂商：在 `config/providers.json` 的 `presets` 里确认端点与模型名（不填 key）。
+3. 若为自定义厂商：复制 `config/providers.local.example.json` 为 `config/providers.local.json`，在 `additions` 里追加一条。
+4. 用 `scripts/check-config.mjs` 校验配置合法性与端点连通性。
+5. **不要**为此修改 `apps/server/src/providers/` 下的代码，除非协议本身不是 OpenAI-compatible。
+
+## 5. 提交规范
+
+Conventional Commits：`feat: ...` / `fix: ...` / `docs: ...` / `chore: ...` / `refactor: ...` / `config: ...`。
+每个提交只做一件事。提交前跑 `pnpm -r typecheck` 与 `pnpm -r test`（存在时），确保无密钥入库。
+
+## 6. 安全边界
+
+- 后端只监听 `127.0.0.1`，`app.json` 中 `allowRemoteAccess` 默认 false；改为 true 必须有用户明确指令。
+- `.gitignore` 已排除 `.env*`、`.local.json`、`data/`、`knowledge/`；新增敏感路径必须同步加入。
+- MCP 工具执行需记录完整调用与结果（追加式），失败不隐藏。
+- 不向公网发送除 LLM API 调用和显式配置的工具调用之外的任何数据。
+
+## 7. 当前阶段
+
+基础建设阶段：配置层、安全边界、AI 契约、最小服务骨架。功能实现按 `docs/roadmap.md` 分阶段推进，不要一次性铺开。

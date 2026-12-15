@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/providers.schema.json",
+  "title": "AI Workbench Provider Config",
+  "description": "provider 配置契约。AI 修改配置前先读此 schema，改完必须保持 version 与字段类型一致。密钥永远不写入本文件。",
+  "type": "object",
+  "required": ["version", "presets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "description": { "type": "string" },
+    "defaults": { "$ref": "#/$defs/defaults" },
+    "presets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provider" }
+    },
+    "reserved": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "$defs": {
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "protocol": { "type": "string", "enum": ["openai-compatible"] },
+        "timeoutMs": { "type": "integer", "minimum": 1000 },
+        "maxRetries": { "type": "integer", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "required": ["id", "name", "enabled", "protocol", "baseUrl", "envKey", "models", "defaultModel"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "唯一标识，小写连字符" },
+        "name": { "type": "string", "description": "界面显示名" },
+        "enabled": { "type": "boolean" },
+        "protocol": { "type": "string", "enum": ["openai-compatible"] },
+        "baseUrl": { "type": "string", "minLength": 1, "description": "OpenAI 兼容 API 根地址，含 /v1" },
+        "envKey": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "description": "从 .env.local 读取密钥的变量名" },
+        "models": { "type": "array", "items": { "type": "string" } },
+        "defaultModel": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

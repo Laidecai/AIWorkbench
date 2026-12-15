@@ -1,0 +1,23 @@
+{
+  "name": "ai-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local AI workbench with multi-provider gateway and visual workflows",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @ai-workbench/server --filter @ai-workbench/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check:config": "node scripts/check-config.mjs",
+    "db:init": "node scripts/init-db.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

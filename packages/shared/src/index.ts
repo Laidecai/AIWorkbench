@@ -1,0 +1,51 @@
+/** 前后端共享契约。修改此文件需同步 docs/architecture.md。 */
+
+export interface ProviderConfig {
+  id: string;
+  name: string;
+  enabled: boolean;
+  protocol: 'openai-compatible';
+  baseUrl: string;
+  envKey: string;
+  models: string[];
+  defaultModel: string;
+  notes?: string;
+}
+
+export interface ProviderInfo extends ProviderConfig {
+  /** 仅表示 .env.local 中是否有值，不暴露密钥本体 */
+  hasKey: boolean;
+  isPreset: boolean;
+}
+
+export interface AppConfig {
+  version: number;
+  server: { host: string; port: number; corsOrigins: string[] };
+  web: { devPort: number };
+  database: { driver: string; path: string; schemaVersion: number };
+  scheduler: { enabled: boolean; timezone: string; maxConcurrentRuns: number };
+  security: { bindLocalhostOnly: boolean; maskKeysInLogs: boolean; allowRemoteAccess: boolean };
+  paths: Record<string, string>;
+  logging: { level: string; appendOnlyEventLog: boolean };
+}
+
+export type RunEventType =
+  | 'run/start'
+  | 'node/start'
+  | 'llm/request'
+  | 'llm/chunk'
+  | 'llm/result'
+  | 'tool/call'
+  | 'tool/result'
+  | 'branch/decision'
+  | 'run/end'
+  | 'run/error'
+  | 'run/interrupted';
+
+export interface StoredRunEvent {
+  runId: string;
+  seq: number;
+  type: RunEventType;
+  payloadJson: string;
+  createdAt: string;
+}

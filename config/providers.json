@@ -1,0 +1,58 @@
+{
+  "$schema": "./schemas/providers.schema.json",
+  "version": 1,
+  "description": "Provider 预设。端点/模型可改，密钥不在此文件；密钥从 .env.local 按 envKey 读取。新增厂商在 providers.local.json 里追加，不覆盖本文件。",
+  "defaults": {
+    "protocol": "openai-compatible",
+    "timeoutMs": 60000,
+    "maxRetries": 2
+  },
+  "presets": [
+    {
+      "id": "glm",
+      "name": "智谱 GLM",
+      "enabled": true,
+      "protocol": "openai-compatible",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "envKey": "GLM_API_KEY",
+      "models": ["glm-4.7-flash", "glm-4.6", "glm-4.5-air"],
+      "defaultModel": "glm-4.7-flash",
+      "notes": "BigModel 开放平台，OpenAI 兼容端点。具体可用模型以账号套餐为准。"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "enabled": true,
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "envKey": "DEEPSEEK_API_KEY",
+      "models": ["deepseek-chat", "deepseek-reasoner"],
+      "defaultModel": "deepseek-chat",
+      "notes": "官方 API；reasoner 为推理模型，耗时与 token 计费不同。"
+    },
+    {
+      "id": "doubao",
+      "name": "豆包（火山方舟）",
+      "enabled": true,
+      "protocol": "openai-compatible",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+      "envKey": "DOUBAO_API_KEY",
+      "models": ["doubao-seed-1-6", "doubao-pro-32k"],
+      "defaultModel": "doubao-seed-1-6",
+      "notes": "火山方舟 OpenAI 兼容端点。若用推理接入点，把 ep-xxxxx 填入 models 并设为 defaultModel。"
+    }
+  ],
+  "reserved": [
+    {
+      "id": "local",
+      "name": "本地模型（预留）",
+      "enabled": false,
+      "protocol": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "envKey": "LOCAL_API_KEY",
+      "models": [],
+      "defaultModel": "",
+      "notes": "本阶段不部署。将来接 Ollama / vLLM 时把 enabled 改为 true 并填 baseUrl 即可，无需改代码。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "复制为 providers.local.json 后填写。该文件已被 .gitignore 排除，可安全写自定义端点与备注。格式与 providers.json 的 presets 数组元素一致。",
+  "version": 1,
+  "overrides": [],
+  "additions": [
+    {
+      "id": "my-provider",
+      "name": "我的自定义供应商",
+      "enabled": false,
+      "protocol": "openai-compatible",
+      "baseUrl": "https://example.com/v1",
+      "envKey": "MY_PROVIDER_API_KEY",
+      "models": ["model-name"],
+      "defaultModel": "model-name",
+      "notes": "示例条目，不要直接启用。"
+    }
+  ]
+}

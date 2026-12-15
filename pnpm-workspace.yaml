@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 10+ 原生模块构建白名单（配置项已迁出 package.json）
+# 数据库改用 Node 内置 node:sqlite，无原生编译依赖；esbuild 为 Vite 所需。
+onlyBuiltDependencies:
+  - esbuild
+allowBuilds:
+  better-sqlite3: set this to true or false
+  esbuild: set this to true or false

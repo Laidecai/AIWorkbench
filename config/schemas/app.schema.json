@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/app.schema.json",
+  "title": "AI Workbench App Config",
+  "description": "应用级配置契约。修改端口/路径/调度参数前先读此 schema。schemaVersion 只能单调增加，另有迁移脚本负责结构升级。",
+  "type": "object",
+  "required": ["version", "server", "database", "security"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "server": {
+      "type": "object",
+      "required": ["host", "port"],
+      "properties": {
+        "host": { "type": "string", "enum": ["127.0.0.1", "localhost", "0.0.0.0"] },
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+        "corsOrigins": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "web": {
+      "type": "object",
+      "properties": {
+        "devPort": { "type": "integer", "minimum": 1024, "maximum": 65535 }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": ["driver", "path", "schemaVersion"],
+      "properties": {
+        "driver": { "type": "string", "enum": ["sqlite"] },
+        "path": { "type": "string" },
+        "schemaVersion": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "scheduler": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "timezone": { "type": "string" },
+        "maxConcurrentRuns": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["bindLocalhostOnly", "maskKeysInLogs", "allowRemoteAccess"],
+      "properties": {
+        "bindLocalhostOnly": { "type": "boolean" },
+        "maskKeysInLogs": { "type": "boolean" },
+        "allowRemoteAccess": { "type": "boolean" }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "logging": {
+      "type": "object",
+      "properties": {
+        "level": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
+        "appendOnlyEventLog": { "type": "boolean" }
+      }
+    }
+  }
+}
