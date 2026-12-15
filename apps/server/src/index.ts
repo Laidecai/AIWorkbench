@@ -4,6 +4,9 @@ import { loadAppConfig } from './config.js';
 import { db } from './db.js';
 import { healthRouter } from './routes/health.js';
 import { providersRouter } from './routes/providers.js';
+import { chatRouter } from './routes/chat.js';
+import { sessionsRouter } from './routes/sessions.js';
+import { isMockMode } from './providers/chat.js';
 
 const cfg = loadAppConfig();
 
@@ -16,6 +19,8 @@ app.use(express.json({ limit: '2mb' }));
 
 app.use('/api/health', healthRouter);
 app.use('/api/providers', providersRouter);
+app.use('/api/chat', chatRouter);
+app.use('/api/sessions', sessionsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });
@@ -23,4 +28,5 @@ app.use((_req, res) => {
 
 app.listen(cfg.server.port, cfg.server.host, () => {
   console.log(`AI Workbench API: http://${cfg.server.host}:${cfg.server.port}`);
+  if (isMockMode()) console.log('[MOCK] AIWB_MOCK=1，chat 使用假响应，不发起真实 API 调用');
 });

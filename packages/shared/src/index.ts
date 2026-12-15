@@ -29,6 +29,38 @@ export interface AppConfig {
   logging: { level: string; appendOnlyEventLog: boolean };
 }
 
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatRequest {
+  sessionId: string;
+  providerId: string;
+  model?: string;
+  messages: ChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+}
+
+export interface ChatUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+export interface ChatResponse {
+  runId: string;
+  sessionId: string;
+  providerId: string;
+  model: string;
+  text: string;
+  usage: ChatUsage;
+  cost: { amount: number; currency: string; known: boolean };
+  mock: boolean;
+  createdAt: string;
+}
+
 export type RunEventType =
   | 'run/start'
   | 'node/start'
@@ -48,4 +80,22 @@ export interface StoredRunEvent {
   type: RunEventType;
   payloadJson: string;
   createdAt: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messageCount: number;
+}
+
+export interface UsageSummaryRow {
+  providerId: string;
+  model: string;
+  runs: number;
+  promptTokens: number;
+  completionTokens: number;
+  costEstimate: number;
+  known: boolean;
 }

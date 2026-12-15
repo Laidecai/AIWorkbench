@@ -1,0 +1,21 @@
+{
+  "$schema": "./schemas/pricing.schema.json",
+  "version": 1,
+  "currency": "CNY",
+  "unit": "per_1M_tokens",
+  "notes": "价格占位，需按各厂商官方最新价更新。known=false 的模型不计费用并在统计中标记 unknown，避免用错误价格误导决策。",
+  "defaults": {
+    "input": 0,
+    "output": 0,
+    "known": false
+  },
+  "models": {
+    "glm-4.7-flash": { "input": 0, "output": 0, "known": false, "provider": "glm" },
+    "glm-4.6": { "input": 0, "output": 0, "known": false, "provider": "glm" },
+    "glm-4.5-air": { "input": 0, "output": 0, "known": false, "provider": "glm" },
+    "deepseek-chat": { "input": 0, "output": 0, "known": false, "provider": "deepseek" },
+    "deepseek-reasoner": { "input": 0, "output": 0, "known": false, "provider": "deepseek" },
+    "doubao-seed-1-6": { "input": 0, "output": 0, "known": false, "provider": "doubao" },
+    "doubao-pro-32k": { "input": 0, "output": 0, "known": false, "provider": "doubao" }
+  }
+}

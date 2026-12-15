@@ -2,14 +2,14 @@
 
 按阶段推进，每阶段可独立验收，不一次性铺开。
 
-## Phase 0 — 基础建设（进行中 / v0.1.0）
+## Phase 0 — 基础建设（完成 / v0.1.0）
 
 - [x] 隔离目录与配置体系
 - [x] JSON Schema 与版本约定
 - [x] 安全边界（gitignore / env 隔离）
 - [x] AI 修改契约 AGENTS.md
-- [ ] 最小服务骨架跑通（health + 配置读取 + provider 列表）
-- [ ] GitHub 私有仓库与首次提交（待仓库权限解决）
+- [x] 最小服务骨架跑通（health + 配置读取 + provider 列表）
+- [x] GitHub 私有仓库已创建，远程推送配置中（见 docs/remote-setup.md）
 
 ## Phase 1 — Provider 网关与会话
 

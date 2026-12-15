@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/pricing.schema.json",
+  "title": "AI Workbench Pricing Config",
+  "description": "价格表契约。价格单位统一为每百万 token 的本币金额；known=false 表示该价格未确认，统计时应标记而非当作 0 费。",
+  "type": "object",
+  "required": ["version", "currency", "unit", "defaults", "models"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "currency": { "type": "string", "minLength": 1 },
+    "unit": { "type": "string", "const": "per_1M_tokens" },
+    "notes": { "type": "string" },
+    "defaults": { "$ref": "#/$defs/price" },
+    "models": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/modelPrice" }
+    }
+  },
+  "$defs": {
+    "price": {
+      "type": "object",
+      "required": ["input", "output", "known"],
+      "additionalProperties": false,
+      "properties": {
+        "input": { "type": "number", "minimum": 0 },
+        "output": { "type": "number", "minimum": 0 },
+        "known": { "type": "boolean" }
+      }
+    },
+    "modelPrice": {
+      "allOf": [
+        { "$ref": "#/$defs/price" },
+        {
+          "type": "object",
+          "properties": {
+            "provider": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}
