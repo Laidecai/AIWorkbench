@@ -55,3 +55,8 @@ pnpm dev
 ## 安全
 
 仅监听 localhost。密钥在 `.env.local`，被 `.gitignore` 排除；日志中脱敏。不要把密钥提交到 Git 或贴给任何 AI。
+
+## 远程仓库
+
+本地 git 已初始化并首次提交，但 GitHub 远程推送**尚未完成**（建仓权限 + 本机代理重写问题）。
+解决步骤见 [docs/remote-setup.md](docs/remote-setup.md)。
