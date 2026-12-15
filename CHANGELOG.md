@@ -13,6 +13,16 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- Provider 网关：统一 OpenAI-compatible chat 接口，mock 模式（`AIWB_MOCK=1`）支持无密钥验证。
+- 追加式事件日志与会话历史投影；失败轮次不进入对话历史但完整保留事件供审计。
+- 用量/费用统计，`config/pricing.json` 配置化价格表，未确认价格标记 unknown 而非 0 费。
+- `scripts/check-providers.mjs` 连通性校验（静态 + `--live` 探活）。
+- GitHub 远程推送通道打通（仓库级 URL 覆盖失效的全局代理重写）。
+
 ### Changed
 
 - 无（初始版本）。

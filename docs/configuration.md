@@ -55,6 +55,18 @@
 
 `.env.local` 被 `.gitignore` 排除。密钥不得出现在任何入库文件、日志或 commit message 中。
 
+## pricing.json
+
+费用统计的价格表，`unit` 固定为每百万 token。每条模型价格含 `input`、`output`、`known`：
+
+- `known: false` 表示该价格未确认，费用记为 0 并在统计中标记 unknown，**不会**被误当成免费。
+- 价格全部留空（0 / false）等用户按官方最新价填写，填后置 `known: true`。
+- 未列出的模型回退到 `defaults`。
+
+## Mock 模式
+
+环境变量 `AIWB_MOCK=1` 启动后端时，chat 接口返回可预测的假响应（`[mock:provider/model] ...`），不发起真实 API 调用、`usage` 为字符估算值。用于无密钥验证全链路。真实模式需 `.env.local` 填对应密钥。
+
 ## 流程定义（规划）
 
 `config/flows/*.json`，由 UI 拖拽导出，也可由 AI 直接读写。结构：

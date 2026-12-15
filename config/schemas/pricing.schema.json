@@ -30,15 +30,15 @@
       }
     },
     "modelPrice": {
-      "allOf": [
-        { "$ref": "#/$defs/price" },
-        {
-          "type": "object",
-          "properties": {
-            "provider": { "type": "string" }
-          }
-        }
-      ]
+      "type": "object",
+      "required": ["input", "output", "known"],
+      "additionalProperties": false,
+      "properties": {
+        "input": { "type": "number", "minimum": 0 },
+        "output": { "type": "number", "minimum": 0 },
+        "known": { "type": "boolean" },
+        "provider": { "type": "string" }
+      }
     }
   }
 }

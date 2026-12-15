@@ -11,12 +11,13 @@
 - [x] 最小服务骨架跑通（health + 配置读取 + provider 列表）
 - [x] GitHub 私有仓库已创建，远程推送配置中（见 docs/remote-setup.md）
 
-## Phase 1 — Provider 网关与会话
+## Phase 1 — Provider 网关与会话（完成 / v0.1.0）
 
-- [ ] provider 连通性校验脚本
-- [ ] 统一 chat 接口 + 流式输出
-- [ ] token / 费用统计（配置化价格表）
-- [ ] 会话历史与事件日志回放
+- [x] provider 连通性校验脚本（静态 + `--live` 探活）
+- [x] 统一 chat 接口 + mock 模式（`AIWB_MOCK=1`，无密钥可验证）
+- [x] token / 费用统计（配置化价格表 `config/pricing.json`，未确认价格标记 unknown）
+- [x] 会话历史投影与追加式事件日志回放
+- [ ] 流式 SSE 输出（当前为非流式，留待后续）
 
 ## Phase 2 — 可视化编排
 

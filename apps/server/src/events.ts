@@ -52,18 +52,37 @@ export interface ProjectedMessage {
 export function projectMessages(sessionId: string): ProjectedMessage[] {
   const events = getRunEvents(sessionId);
   const out: ProjectedMessage[] = [];
+  // 每个 run/start 开启一个轮次；若该轮次随后出现 llm/result 则投影为对话，
+  // 若出现 run/error 则丢弃该轮次的用户消息。事件本身仍完整保留供审计。
+  let pendingUser: { text: string; createdAt: string } | null = null;
   for (const e of events) {
-    if (e.type !== 'llm/result' && e.type !== 'run/start') continue;
+    if (e.type === 'run/start') {
+      try {
+        const payload = JSON.parse(e.payloadJson) as Record<string, unknown>;
+        if (typeof payload.userText === 'string') {
+          pendingUser = { text: payload.userText, createdAt: e.createdAt };
+        }
+      } catch {
+        // 跳过无法解析的事件
+      }
+      continue;
+    }
+    if (e.type === 'run/error') {
+      pendingUser = null;
+      continue;
+    }
+    if (e.type !== 'llm/result') continue;
     let payload: Record<string, unknown>;
     try {
       payload = JSON.parse(e.payloadJson) as Record<string, unknown>;
     } catch {
       continue;
     }
-    if (e.type === 'run/start' && typeof payload.userText === 'string') {
-      out.push({ role: 'user', content: payload.userText, createdAt: e.createdAt });
+    if (pendingUser) {
+      out.push({ role: 'user', content: pendingUser.text, createdAt: pendingUser.createdAt });
+      pendingUser = null;
     }
-    if (e.type === 'llm/result' && typeof payload.text === 'string') {
+    if (typeof payload.text === 'string') {
       out.push({ role: 'assistant', content: payload.text, createdAt: e.createdAt });
     }
   }
