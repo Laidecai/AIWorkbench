@@ -112,3 +112,9 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - `driver=api` 的 harness 必须真正调用 provider 网关（`chatOnce`），用 `harness.providerRef` 定位 provider；禁止只登记 `[delegated]` 意图就假完成。
 - 回复文本、model、usage、cost 写入 worker 的 `llm/result` 事件（run_id = worker.id）；usage 记入 usage_records。密钥不写事件。
 - 调用失败写脱敏错误并标记 worker failed，绝不假成功；不支持的驱动类型保留 starting 并写不支持事件。
+
+## 15. host 驱动与宿主信箱的额外约定
+
+- `driver=host` 的 harness（如 workbuddy）通过宿主信箱桥工作：任务投递到 `data/host-inbox/<workerId>.json`（gitignore），worker 保持 starting 等待宿主领取，不假完成。
+- 宿主 agent 通过 `GET /api/host-inbox` 领取、`POST /api/host-inbox/:id/result` 写回；写回后由 `finishWorker` 完成 worker/task 并把回复写入事件流。
+- 工作台不假设宿主内部如何执行（seam）；信箱文件是任务真相源之一，处理完成标记 done/failed，不删除历史除非显式清理。

@@ -12,6 +12,7 @@ import type { Capability, DiscoveredHarness } from '../harness/discovery.js';
 import { discoverHarnesses } from '../harness/discovery.js';
 import { db } from '../db.js';
 import { appendEvent } from '../events.js';
+import { enqueueHostTask } from './host-inbox.js';
 import { isMockMode, chatOnce } from '../providers/chat.js';
 import { loadProviders, ROOT } from '../config.js';
 
@@ -112,7 +113,7 @@ export function startWorker(runId: string, taskId: string, harnessId: string): S
   if (!harness) {
     return { worker: null as unknown as WorkerInfo, accepted: false, reason: 'harness 未发现' };
   }
-  if (harness.status !== 'ready' || (harness.driver !== 'api' && harness.driver !== 'cli')) {
+  if (harness.status !== 'ready' || !['api', 'cli', 'host'].includes(harness.driver)) {
     return {
       worker: null as unknown as WorkerInfo,
       accepted: false,
@@ -167,8 +168,11 @@ export function startWorker(runId: string, taskId: string, harnessId: string): S
   } else if (harness.driver === 'api') {
     // api 驱动：真正调用 provider 网关，回复文本/用量写入 worker 事件，可回放可审计。
     launchApiWorker(worker, harness, task.title, task.spec);
+  } else if (harness.driver === 'host') {
+    // host 驱动：把任务投递到宿主信箱，worker 保持 starting 等待当前 WorkBuddy 会话领取处理。
+    launchHostWorker(worker, task.title, task.spec);
   } else {
-    // host/none/unconfirmed：只登记，不假完成——保留 starting 并说明原因，避免误导。
+    // none/unconfirmed：只登记，不假完成——保留 starting 并说明原因，避免误导。
     appendEvent(id, 'run/error', {
       kind: 'worker-unsupported', runId, taskId, harnessId, driver: harness.driver,
       message: `harness ${harnessId} 的驱动类型 ${harness.driver} 暂不可执行`,
@@ -181,7 +185,7 @@ export function startWorker(runId: string, taskId: string, harnessId: string): S
   return { worker, accepted: true };
 }
 
-function finishWorker(id: string, runId: string, taskId: string, output: string, code: number): void {
+export function finishWorker(id: string, runId: string, taskId: string, output: string, code: number): void {
   const at = now();
   const status = code === 0 ? 'completed' : 'failed';
   db.prepare('UPDATE orchestration_workers SET status = ?, updated_at = ? WHERE id = ?').run(status, at, id);
@@ -253,6 +257,31 @@ function launchApiWorker(
       providerId, message: e.message.slice(0, 300),
     });
     finishWorker(worker.id, worker.runId, worker.taskId, `调用失败：${e.message.slice(0, 200)}`, 1);
+  });
+}
+
+/**
+ * host worker：把任务投递到本地信箱，等待当前 WorkBuddy 会话（宿主 agent）领取处理。
+ * worker 保持 starting；宿主写回结果后才由 API 调 finishWorker 置为 completed。
+ * 这样工作台不假设宿主内部如何执行，只提供信箱 seam。
+ */
+function launchHostWorker(
+  worker: WorkerInfo,
+  taskTitle: string,
+  taskSpec: string,
+): void {
+  enqueueHostTask({
+    workerId: worker.id,
+    runId: worker.runId,
+    taskId: worker.taskId,
+    title: taskTitle,
+    spec: taskSpec,
+    harnessId: worker.harnessId,
+  });
+  appendEvent(worker.id, 'node/start', {
+    kind: 'worker-host-queued', runId: worker.runId, taskId: worker.taskId,
+    harnessId: worker.harnessId,
+    message: '任务已投递到宿主信箱，等待 WorkBuddy 会话领取处理',
   });
 }
 

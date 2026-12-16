@@ -16,6 +16,7 @@ import { mcpRouter } from './routes/mcp.js';
 import { alertsRouter } from './routes/alerts.js';
 import { metricsRouter } from './routes/metrics.js';
 import { keysRouter } from './routes/keys.js';
+import { hostInboxRouter } from './routes/host-inbox.js';
 import { startAlertEvaluator } from './alerts/evaluator.js';
 import { startQueueWorker } from './scheduler/queue.js';
 import { startTimerScheduler } from './scheduler/timer.js';
@@ -44,6 +45,7 @@ app.use('/api/mcp', mcpRouter);
 app.use('/api/alerts', alertsRouter);
 app.use('/api/metrics', metricsRouter);
 app.use('/api/keys', keysRouter);
+app.use('/api/host-inbox', hostInboxRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });

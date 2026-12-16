@@ -13,6 +13,13 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.8.3] - 2026-12-16
+
+### Added
+
+- host 驱动真实工作：workbuddy（driver=host）从只读登记改为可通过「宿主信箱桥」派发。任务投递到 `data/host-inbox/<workerId>.json`，worker 保持 starting 等待宿主领取。
+- 宿主信箱 API：`GET /api/host-inbox`（列出待处理）、`GET /api/host-inbox/:id`、`POST /api/host-inbox/:id/result`（宿主写回结果 → 完成 worker/task 并把回复写入事件流）、`DELETE /api/host-inbox/:id`。
+
 ## [0.8.2] - 2026-12-16
 
 ### Fixed
