@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { FlowDefinition } from '@ai-workbench/shared';
 import { validateFlow } from '../flow/schema.js';
-import { listFlows, getFlow, saveFlow, deleteFlow, listFlowVersions } from '../flow/store.js';
+import { listFlows, getFlow, saveFlow, deleteFlow, listFlowVersions, getFlowVersion, rollbackFlow } from '../flow/store.js';
 import { executeFlow, getFlowRun } from '../flow/engine.js';
 import { getRunEvents } from '../events.js';
 import { loadToolRegistry } from '../flow/tools.js';
@@ -37,6 +37,23 @@ flowsRouter.delete('/:id', (req, res) => {
 
 flowsRouter.get('/:id/versions', (req, res) => {
   res.json({ flowId: req.params.id, versions: listFlowVersions(req.params.id) });
+});
+
+/** 读取指定版本快照（不改动当前版本）。 */
+flowsRouter.get('/:id/versions/:version', (req, res) => {
+  const version = Number(req.params.version);
+  const snapshot = getFlowVersion(req.params.id, version);
+  if (!snapshot) return res.status(404).json({ error: '版本快照不存在' });
+  res.json(snapshot);
+});
+
+/** 回滚：把历史快照作为新版本写回，版本链只增不减。 */
+flowsRouter.post('/:id/rollback', (req, res) => {
+  const version = Number(req.body?.version);
+  if (!Number.isInteger(version)) return res.status(400).json({ error: 'version 必须为整数' });
+  const result = rollbackFlow(req.params.id, version);
+  if (!result) return res.status(404).json({ error: '流程或版本快照不存在' });
+  res.json(result);
 });
 
 /** 导入流程定义（JSON 校验后保存，含 id 则覆盖）。 */

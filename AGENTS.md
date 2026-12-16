@@ -76,3 +76,11 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - 工具注册表 `config/tools.json` 不含密钥；mcp 工具当前只登记调用意图，不发起连接。
 - 推送 webhook 从 env 读取（变量名按渠道推导），流程定义只存渠道名；mock 模式绝不发真实网络请求。
 - 流程每次保存生成新版本快照（`flow_versions`），执行状态与事件可回放；schema 变更写迁移并递增 `database.schemaVersion`。
+- 回滚 = 取历史快照作为**新版本**写回，不删历史不复用版本号；版本链只增不减。
+
+## 10. 调度与运维的额外约定
+
+- 所有执行入口统一走任务队列（`enqueue()`），不直接调用执行器；并发上限读 `app.json` 的 `scheduler.maxConcurrentRuns`。
+- 失败重试指数退避（`retry_delay_ms * 2^(attempts-1)`），重试与失败都写事件，不静默吞错；到达 `maxAttempts` 才标 failed。
+- cron 为 5 段（min hour dom mon dow），dom 与 dow 同时限定时按 AND 处理；时区用 `scheduler.timezone`，下次执行时间按本地时区分量计算。
+- 数据库结构以 `scripts/migrations/*.sql` 为准；`apps/server/src/db.ts` 的 CREATE TABLE 仅为运行时兜底。新增表必须写迁移并 bump schemaVersion，`scripts/init-db.mjs` 幂等执行并记录到 `schema_migrations`。

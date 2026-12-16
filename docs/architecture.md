@@ -81,6 +81,13 @@ run_id | seq | event_type | payload_json | created_at
 - **事件溯源**：意图写入 `orchestration_*` 表，生命周期追加到 `run_events`（run_id = worker.id），可完整回放。
 - **mock 模式**：`AIWB_MOCK=1` 时不启动任何进程，worker 立即产出可预测结果，便于无密钥验证全链路。
 
+## 调度与运维（Phase 4 实现）
+
+- **任务队列**（`scheduler/queue.ts`）：统一执行入口 `enqueue(kind, refId, payload)`。tick 抢占式领取 queued 任务，受 `maxConcurrentRuns` 限制；执行后写 `result_ref`。失败按指数退避进 retrying，每次状态变更追加事件到 run_events（run_id = job id）。
+- **定时任务**（`scheduler/timer.ts`）：5 段 cron 自解析（`*` / `n` / `n,m` / `*/step`），按 `scheduler.timezone` 的本地时间分量计算 next_run_at。到期任务入队并把 next_run_at 推到下一次，触发与错误都写事件。
+- **版本回滚**：`flow_versions` 保存每次保存的快照；回滚读取历史快照作为新版本写回（version+1），历史链完整保留。
+- **迁移体系**：`scripts/migrations/NNN-*.sql` 为结构权威来源，`schema_migrations` 记录已执行版本，`init-db.mjs` 幂等执行并校验 `app.json` 的 schemaVersion 与实际一致。
+
 ## 数据边界
 
 - `data/`：运行数据，不入库，靠迁移脚本管理结构。

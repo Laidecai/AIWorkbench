@@ -235,3 +235,35 @@ export interface RAGHit {
   score: number;
   excerpt: string;
 }
+
+/** Phase 4: 调度与运维 */
+export interface QueueJob {
+  id: string;
+  kind: string;
+  refId: string;
+  payload: Record<string, unknown>;
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'retrying';
+  priority: number;
+  attempts: number;
+  maxAttempts: number;
+  retryDelayMs: number;
+  error: string | null;
+  resultRef: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  nextRetryAt: string | null;
+}
+
+export interface ScheduledJob {
+  id: string;
+  name: string;
+  flowId: string;
+  cron: string;
+  enabled: boolean;
+  timezone: string;
+  lastRunAt: string | null;
+  nextRunAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

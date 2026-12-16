@@ -9,6 +9,10 @@ import { sessionsRouter } from './routes/sessions.js';
 import { harnessRouter } from './routes/harness.js';
 import { orchestrationRouter } from './routes/orchestration.js';
 import { flowsRouter } from './routes/flows.js';
+import { jobsRouter } from './routes/jobs.js';
+import { schedulerRouter } from './routes/scheduler.js';
+import { startQueueWorker } from './scheduler/queue.js';
+import { startTimerScheduler } from './scheduler/timer.js';
 import { isMockMode } from './providers/chat.js';
 
 const cfg = loadAppConfig();
@@ -27,6 +31,8 @@ app.use('/api/sessions', sessionsRouter);
 app.use('/api/harness', harnessRouter);
 app.use('/api/orchestration', orchestrationRouter);
 app.use('/api/flows', flowsRouter);
+app.use('/api/jobs', jobsRouter);
+app.use('/api/scheduler', schedulerRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });
@@ -35,4 +41,6 @@ app.use((_req, res) => {
 app.listen(cfg.server.port, cfg.server.host, () => {
   console.log(`AI Workbench API: http://${cfg.server.host}:${cfg.server.port}`);
   if (isMockMode()) console.log('[MOCK] AIWB_MOCK=1，chat 使用假响应，不发起真实 API 调用');
+  startQueueWorker();
+  startTimerScheduler();
 });

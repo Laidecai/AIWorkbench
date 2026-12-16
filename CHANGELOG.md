@@ -13,6 +13,16 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.6.0] - 2026-12-16
+
+### Added
+
+- Phase 4 任务队列：`job_queue` 表 + 队列调度器（并发上限 `maxConcurrentRuns`、优先级、状态机 queued/running/completed/failed/retrying、指数退避重试），所有状态变更追加事件。
+- 定时任务：5 段 cron 自解析（支持 `*` / `n` / `n,m` / `*/step`）、时区计算（Asia/Shanghai）、分钟级扫描、触发后入队；`scheduled_jobs` 表与管理 API。
+- 流程版本回滚：读取历史快照作为新版本写回（不删历史、不复用版本号）；`GET /versions/:n` 与 `POST /:id/rollback`。
+- 迁移脚本体系：`001-baseline.sql` 补全基线，`schema_migrations` 记录执行版本，`scripts/init-db.mjs` 改为幂等迁移执行器并校验 schemaVersion。schemaVersion 3→4。
+- 前端「运维」tab：队列统计、任务列表、定时任务增删改与 cron 预览、流程版本回滚。
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

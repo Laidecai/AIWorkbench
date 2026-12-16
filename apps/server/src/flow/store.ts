@@ -67,6 +67,24 @@ export function listFlowVersions(flowId: string): Array<{ version: number; creat
   return rows.map((r) => ({ version: r.version, createdAt: r.created_at }));
 }
 
+/** 读取指定版本快照。 */
+export function getFlowVersion(flowId: string, version: number): FlowDefinition | null {
+  const row = db
+    .prepare('SELECT definition_json FROM flow_versions WHERE flow_id = ? AND version = ?')
+    .get(flowId, version) as { definition_json: string } | undefined;
+  return row ? (JSON.parse(row.definition_json) as FlowDefinition) : null;
+}
+
+/**
+ * 回滚到历史版本：把快照内容作为新版本写入（version 递增），不删除也不复用旧版本。
+ * 这样版本链完整可审计，与「事件追加、版本只增不减」的契约一致。
+ */
+export function rollbackFlow(flowId: string, version: number): FlowRow | null {
+  const snapshot = getFlowVersion(flowId, version);
+  if (!snapshot) return null;
+  return saveFlow({ ...snapshot, id: flowId });
+}
+
 export function deleteFlow(id: string): boolean {
   const r = db.prepare('DELETE FROM flows WHERE id = ?').run(id);
   return r.changes > 0;

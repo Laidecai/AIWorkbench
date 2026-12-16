@@ -8,6 +8,7 @@ import HarnessPanel from './HarnessPanel';
 import OrchestrationCanvas from './OrchestrationCanvas';
 import EventLog from './EventLog';
 import FlowWorkspace from './FlowWorkspace';
+import OpsWorkspace from './OpsWorkspace';
 
 const C = { navy: '#2B4C6F', orange: '#C0714A', cream: '#FBF9F6', pale: '#E3ECF4', ink: '#1F3548' };
 
@@ -22,7 +23,7 @@ export default function App() {
   const [events, setEvents] = useState<StoredRunEvent[]>([]);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [mode, setMode] = useState<'orchestration' | 'flow'>('orchestration');
+  const [mode, setMode] = useState<'orchestration' | 'flow' | 'ops'>('orchestration');
 
   const loadHarness = useCallback(async () => {
     try {
@@ -99,6 +100,7 @@ export default function App() {
             {([
               ['orchestration', '并行编排'],
               ['flow', '流程节点'],
+              ['ops', '运维'],
             ] as const).map(([key, label]) => (
               <button
                 key={key}
@@ -121,7 +123,7 @@ export default function App() {
         </div>
       </div>
 
-      {mode === 'flow' ? <FlowWorkspace /> : (
+      {mode === 'ops' ? <OpsWorkspace /> : mode === 'flow' ? <FlowWorkspace /> : (
       <>
       <div style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', borderBottom: `1px solid ${C.pale}` }}>
         <div>

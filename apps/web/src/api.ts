@@ -76,4 +76,30 @@ export const api = {
       `/api/flows/meta/rag?q=${encodeURIComponent(q)}&topK=${topK}`,
     ),
   exportUrl: (id: string) => `${API}/api/flows/${id}/export`,
+  rollbackFlow: (id: string, version: number) =>
+    req<{ id: string; name: string; version: number }>(`/api/flows/${id}/rollback`, {
+      method: 'POST', body: JSON.stringify({ version }),
+    }),
+
+  // Phase 4: 调度与运维
+  listJobs: () => req<{
+    jobs: import('@ai-workbench/shared').QueueJob[];
+    stats: Record<string, number>;
+  }>('/api/jobs'),
+  jobStats: () => req<Record<string, number>>('/api/jobs/stats'),
+  tickJobs: () => req<{ ok: boolean }>('/api/jobs/tick', { method: 'POST' }),
+  listSchedules: () => req<{ jobs: import('@ai-workbench/shared').ScheduledJob[] }>('/api/scheduler'),
+  previewCron: (cron: string) => req<{ cron: string; nextRunAt: string }>('/api/scheduler/preview', {
+    method: 'POST', body: JSON.stringify({ cron }),
+  }),
+  createSchedule: (data: { name: string; flowId: string; cron: string }) =>
+    req<import('@ai-workbench/shared').ScheduledJob>('/api/scheduler', {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+  toggleSchedule: (id: string, enabled: boolean) =>
+    req<import('@ai-workbench/shared').ScheduledJob>(`/api/scheduler/${id}/toggle`, {
+      method: 'POST', body: JSON.stringify({ enabled }),
+    }),
+  deleteSchedule: (id: string) => req<{ deleted: boolean }>(`/api/scheduler/${id}`, { method: 'DELETE' }),
+  tickSchedules: () => req<{ fired: number }>('/api/scheduler/tick', { method: 'POST' }),
 };
