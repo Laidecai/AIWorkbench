@@ -43,15 +43,24 @@ run_id | seq | event_type | payload_json | created_at
 
 借鉴 Orca / T3 Code 的架构思想，但适配国内 AI 生态的现实差异。
 
-### 关键认知：国内生态与国外不同
+### 关键认知：国内 AI 同样支持 CLI 登录态（2026-12-16 修正）
 
-国外三巨头（Claude Code / Codex / Gemini CLI）是「**CLI 订阅登录态可直接驱动**」，故 Orca/T3 Code 直接 spawn 官方 CLI、复用订阅、不自造 agent loop。
-国内（千问 / 豆包 / Kimi / WorkBuddy）恰恰相反：**多为桌面客户端 + API key，稳定可驱动的 CLI 少**。因此本项目的 harness 抽象同时支持两种来源：
+> 早期版本曾断言「国内 AI 没有可驱动的 CLI 登录态」，这是**错误的**，已据实修正。核查结论：国内主流厂商都提供了官方编码 CLI，且支持账号 OAuth / 设备码登录，凭据本地缓存，可像国外三巨头一样直接驱动、无需 API key。
 
-- `cli-subscription`：本机已登录 CLI（claude-code、codex），spawn 官方 CLI，凭据留在宿主、不读取不转售。
+| 厂商 | 官方 CLI | 登录态机制 | 配置目录 |
+|---|---|---|---|
+| 通义千问 | Qwen Code（`qwen`） | Qwen OAuth 订阅登录 | `~/.qwen` |
+| Kimi | Kimi Code（`kimi`，`@moonshot-ai/kimi-code`） | `/login` OAuth 设备码 | `~/.kimi-code`（旧版 Python CLI 用 `~/.kimi`） |
+| 豆包/火山 | Ark CLI（`arkcli`）、doubao-tui（`doubao`） | 火山 SSO / `doubao login --api-key` | `~/.doubao/config.toml` |
+| 智谱/DeepSeek | 无自有 CLI | Coding Plan 经 Claude/Codex 端点 | — |
+
+因此 Orca / T3 Code 的「spawn 官方 CLI、复用登录态、不自造 agent loop」思想**完全适用于国内**。harness 抽象统一支持：
+
+- `cli-subscription`：本机已登录 CLI（claude-code、codex、kimi、qwen、arkcli、doubao-tui），spawn 官方 CLI，凭据留在宿主、不读取不转售。命令与 prompt 参数来自配置（`executable` / `cliPromptArg`），新增 agent 不改代码。
 - `api-key`：`.env.local` 中的 OpenAI-compatible key，走 Phase 1 provider 网关（glm / deepseek / doubao）。
 - `host-agent`：WorkBuddy 宿主，只登记不重复启动。
-- `desktop-client`：仅发现、不驱动（千问桌面端）。
+
+**状态语义**：CLI 驱动必须可执行入口就绪才 `ready`；仅有登录态目录（CLI 未装）为 `discovered` —— 装上 CLI 即可用，这正是本机 Kimi 的现状。
 
 ### 安全边界（硬性）
 

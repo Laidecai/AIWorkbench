@@ -67,6 +67,27 @@
 
 环境变量 `AIWB_MOCK=1` 启动后端时，chat 接口返回可预测的假响应（`[mock:provider/model] ...`），不发起真实 API 调用、`usage` 为字符估算值。用于无密钥验证全链路。真实模式需 `.env.local` 填对应密钥。
 
+## harnesses.json（Agent 登录态发现）
+
+每条 harness 声明来源类型、探测规则与驱动方式：
+
+| 字段 | 含义 |
+|---|---|
+| `sourceKind` | `cli-subscription`（CLI 登录态）/ `api-key` / `host-agent` / `desktop-client` |
+| `driver` | `cli` / `api` / `host` / `none`；`cli` 需 `executable` |
+| `executable` | CLI 命令名，如 `claude` / `kimi` / `qwen` / `arkcli` / `doubao` |
+| `cliPromptArg` | 传 prompt 的参数，如 `-p` / `exec`；默认 `-p` |
+| `detect` | 只读探测规则，仅 `executable` / `pathExists`，禁止读凭据 |
+| `providerRef` | `sourceKind=api-key` 时指向 `providers.json` 的 provider id |
+
+状态语义：`ready`（可驱动）/ `discovered`（有登录态但 CLI 未装，装后可用）/ `unavailable`（无登录态无 CLI）。
+
+国内 CLI 登录方式：
+- **Qwen Code**：`/auth` → Qwen Account with Subscription（浏览器 OAuth）；或 API key / Coding Plan。
+- **Kimi Code**：`/login` → OAuth 设备码；凭据在 `~/.kimi-code`。
+- **Ark CLI**：`arkcli auth login` 火山 SSO；`arkcli helper` 一键配置到 Claude/Codex。
+- **doubao-tui**：`doubao login --api-key` 或 `ARK_API_KEY` 环境变量；配置在 `~/.doubao/config.toml`。
+
 ## 流程定义（规划）
 
 `config/flows/*.json`，由 UI 拖拽导出，也可由 AI 直接读写。结构：

@@ -42,7 +42,8 @@
           "enum": ["cli-subscription", "api-key", "desktop-client", "host-agent"]
         },
         "enabled": { "type": "boolean" },
-        "executable": { "type": "string" },
+        "executable": { "type": "string", "description": "可执行入口名；driver=cli 时用于启动" },
+        "cliPromptArg": { "type": "string", "description": "传 prompt 的参数形式，如 -p / exec；默认 -p" },
         "providerRef": { "type": "string" },
         "detect": { "type": "array", "items": { "$ref": "#/$defs/detectRule" } },
         "loginHint": { "type": "string", "description": "仅路径提示，不含任何凭据值" },

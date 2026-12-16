@@ -27,6 +27,7 @@ interface HarnessConfig {
   sourceKind: SourceKind;
   enabled: boolean;
   executable?: string;
+  cliPromptArg?: string;
   providerRef?: string;
   detect?: DetectRule[];
   loginHint?: string;
@@ -48,6 +49,8 @@ export interface DiscoveredHarness {
   capabilities: Capability[];
   status: 'ready' | 'discovered' | 'unavailable';
   detected: Record<string, boolean>;
+  executable?: string;
+  cliPromptArg?: string;
   loginHint?: string;
   notes?: string;
 }
@@ -91,16 +94,22 @@ export function discoverHarnesses(): DiscoveredHarness[] {
       }
     }
 
+    const executableOk = (h.detect ?? [])
+      .filter((r) => r.type === 'executable')
+      .some((r) => detected[`executable:${r.value}`]);
+    const anyPositive = Object.values(detected).some((v) => v);
+
     let status: DiscoveredHarness['status'];
     if (h.sourceKind === 'api-key') {
       const provider = providers.find((p) => p.id === h.providerRef);
       status = provider?.hasKey ? 'ready' : 'discovered';
       detected['apiKey:configured'] = Boolean(provider?.hasKey);
-    } else if (h.driver === 'cli' || h.driver === 'host') {
-      const anyPositive = Object.values(detected).some((v) => v);
+    } else if (h.driver === 'cli') {
+      // CLI 驱动必须可执行入口就绪才算 ready；只有登录态目录算 discovered（装 CLI 后即可用）。
+      status = executableOk ? 'ready' : anyPositive ? 'discovered' : 'unavailable';
+    } else if (h.driver === 'host') {
       status = anyPositive ? 'ready' : 'unavailable';
     } else {
-      const anyPositive = Object.values(detected).some((v) => v);
       status = anyPositive ? 'discovered' : 'unavailable';
     }
 
@@ -112,6 +121,8 @@ export function discoverHarnesses(): DiscoveredHarness[] {
       capabilities: h.capabilities,
       status,
       detected,
+      ...(h.executable ? { executable: h.executable } : {}),
+      ...(h.cliPromptArg ? { cliPromptArg: h.cliPromptArg } : {}),
       ...(h.loginHint ? { loginHint: h.loginHint } : {}),
       ...(h.notes ? { notes: h.notes } : {}),
     });

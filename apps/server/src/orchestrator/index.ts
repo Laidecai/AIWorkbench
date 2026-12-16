@@ -187,15 +187,20 @@ function finishWorker(id: string, runId: string, taskId: string, output: string,
   });
 }
 
-/** 真实 CLI worker：spawn 官方 harness，cwd 为独立 worktree，输出写入事件。 */
+/**
+ * 真实 CLI worker：spawn 官方 harness，cwd 为独立 worktree，输出写入事件。
+ * 命令与 prompt 参数来自 harness 配置（executable / cliPromptArg），不再硬编码厂商。
+ * 这正是 Orca / T3 Code 的 seam：新增 agent 只加配置，不改编排代码。
+ */
 function launchCliWorker(worker: WorkerInfo, harness: DiscoveredHarness, spec: string): void {
-  const cmd = harness.id === 'claude-code' ? 'claude' : harness.id === 'codex' ? 'codex' : '';
+  const cmd = harness.executable ?? '';
   if (!cmd || !worker.worktreePath) {
     finishWorker(worker.id, worker.runId, worker.taskId, `未找到 ${harness.id} 的可执行入口`, 1);
     return;
   }
-  // 只传 prompt，不传任何密钥；CLI 自己读宿主登录态。
-  const child = spawn(cmd, ['-p', spec], {
+  const promptArg = harness.cliPromptArg ?? '-p';
+  // 只传 prompt，不传任何密钥；CLI 自己读宿主登录态（OAuth / 设备码 / Coding Plan 缓存）。
+  const child = spawn(cmd, [promptArg, spec], {
     cwd: worker.worktreePath,
     env: process.env,
     windowsHide: true,

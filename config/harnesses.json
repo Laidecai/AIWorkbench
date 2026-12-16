@@ -15,6 +15,7 @@
       "sourceKind": "cli-subscription",
       "enabled": true,
       "executable": "claude",
+      "cliPromptArg": "-p",
       "detect": [
         { "type": "executable", "value": "claude" },
         { "type": "pathExists", "value": "~/.claude" }
@@ -41,17 +42,19 @@
     },
     {
       "id": "kimi",
-      "name": "Kimi",
+      "name": "Kimi Code",
       "sourceKind": "cli-subscription",
       "enabled": true,
+      "executable": "kimi",
+      "cliPromptArg": "-p",
       "detect": [
-        { "type": "pathExists", "value": "~/.kimi" },
-        { "type": "pathExists", "value": "~/.kimi/kimi.json" }
+        { "type": "executable", "value": "kimi" },
+        { "type": "pathExists", "value": "~/.kimi-code" }
       ],
-      "loginHint": "~/.kimi（config.toml / kimi.json / device_id）",
-      "capabilities": ["chat"],
-      "driver": "unconfirmed",
-      "notes": "本机有配置目录但未发现稳定 CLI 入口，标记 discovered 但 driver=unconfirmed，不尝试驱动。"
+      "loginHint": "~/.kimi-code（OAuth 设备码 /login 登录后缓存凭据）；~/.kimi 为旧版 Python CLI 配置",
+      "capabilities": ["chat", "tools", "streaming"],
+      "driver": "cli",
+      "notes": "官方 Kimi Code CLI（@moonshot-ai/kimi-code），/login 走 OAuth 设备码，凭据本地缓存，无需 API key。本机已有 ~/.kimi-code 登录态目录但 kimi 未在 PATH：装 CLI 后即 ready。支持 ACP（kimi acp）。"
     },
     {
       "id": "workbuddy",
@@ -86,24 +89,61 @@
     },
     {
       "id": "doubao",
-      "name": "豆包（火山方舟）",
+      "name": "豆包（API key）",
       "sourceKind": "api-key",
       "enabled": true,
       "driver": "api",
       "providerRef": "doubao",
       "capabilities": ["chat"],
-      "notes": "桌面端 D:\\Doubao 仅登记；实际驱动走火山方舟 OpenAI-compatible API key。vefaas 是函数计算 CLI，非 AI agent。"
+      "notes": "走 Phase 1 provider 网关的火山方舟 OpenAI-compatible API key。注意 Coding Plan 专用端点是 /api/coding/v3，普通 /api/v3 走按量计费。"
+    },
+    {
+      "id": "arkcli",
+      "name": "火山 Ark CLI",
+      "sourceKind": "cli-subscription",
+      "enabled": true,
+      "executable": "arkcli",
+      "cliPromptArg": "-p",
+      "detect": [
+        { "type": "executable", "value": "arkcli" },
+        { "type": "pathExists", "value": "~/.arkcli" }
+      ],
+      "loginHint": "arkcli auth login（火山 SSO 浏览器登录）",
+      "capabilities": ["chat", "tools"],
+      "driver": "cli",
+      "notes": "火山方舟官方 CLI，支持 SSO 登录并一键把 Coding Plan 配置到 Claude Code / Codex（arkcli helper）。本身偏资源管理与配置，agent 对话多通过被配置的 Claude/Codex 进行；此处登记以便发现登录态。"
+    },
+    {
+      "id": "doubao-tui",
+      "name": "豆包 TUI",
+      "sourceKind": "cli-subscription",
+      "enabled": true,
+      "executable": "doubao",
+      "cliPromptArg": "-p",
+      "detect": [
+        { "type": "executable", "value": "doubao" },
+        { "type": "pathExists", "value": "~/.doubao/config.toml" }
+      ],
+      "loginHint": "doubao login --api-key（或用 ARK_API_KEY 环境变量）",
+      "capabilities": ["chat", "tools"],
+      "driver": "cli",
+      "notes": "doubao-tui（npm: doubao-tui），~/.doubao/config.toml 复用登录态，走火山方舟 OpenAI-compatible Chat Completions。本机未装。"
     },
     {
       "id": "qwen",
-      "name": "通义千问",
-      "sourceKind": "desktop-client",
+      "name": "Qwen Code",
+      "sourceKind": "cli-subscription",
       "enabled": true,
-      "detect": [{ "type": "pathExists", "value": "~/通义千问" }],
-      "loginHint": "桌面客户端 D:\\通义千问",
-      "capabilities": [],
-      "driver": "none",
-      "notes": "本机为桌面客户端，无稳定 CLI。如需 API 驱动，参照 glm 模式在 providers.json 加一条即可。"
+      "executable": "qwen",
+      "cliPromptArg": "-p",
+      "detect": [
+        { "type": "executable", "value": "qwen" },
+        { "type": "pathExists", "value": "~/.qwen" }
+      ],
+      "loginHint": "~/.qwen（Qwen OAuth 订阅登录，凭据缓存本地；或 API key）",
+      "capabilities": ["chat", "tools", "streaming"],
+      "driver": "cli",
+      "notes": "官方 Qwen Code CLI，/auth 选 Qwen Account with Subscription 走浏览器 OAuth，订阅额度计费、无需手配 API key。也可配 API key 或走 Alibaba ModelStudio Coding Plan。本机未装、~/.qwen 不存在，装 CLI 登录后即 ready。"
     }
   ]
 }

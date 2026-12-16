@@ -13,6 +13,15 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.3.1] - 2026-12-16
+
+### Fixed
+
+- 修正错误认知：国内 AI 同样有官方 CLI + OAuth 登录态（Qwen Code `qwen`、Kimi Code `kimi`、Ark CLI `arkcli`、doubao-tui `doubao`），可直接驱动，无需 API key。
+- harness 新增 `executable` / `cliPromptArg` 配置字段；驱动层改为读配置，不再硬编码厂商命令。
+- 状态语义修正：CLI 必须可执行入口就绪才 `ready`，仅有登录态目录为 `discovered`。
+- 本机 `~/.kimi-code` 登录态已存在，Kimi 装 CLI 后即 ready。
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

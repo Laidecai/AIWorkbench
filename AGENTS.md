@@ -64,4 +64,5 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - 发现器输出只含状态与 capabilities，不含密钥；`loginHint` 只能是路径提示。
 - 编排遵循「意图先提交、副作用后置」：命令写 `orchestration_*` 表 + 追加 `run_events`，真实 CLI 启动在提交后进行。
 - worker 事件以 worker.id 作为事件流 run_id；回放时按 worker 列表逐个取。
-- 国内 agent 多为桌面端 + API key，不能照搬国外「直接驱动 CLI」假设；优先走 Phase 1 provider 网关。
+- 国内 agent 同样有官方 CLI + OAuth 登录态（qwen / kimi / arkcli / doubao-tui），与国外三巨头一样可直接驱动；驱动命令来自配置 `executable` + `cliPromptArg`，新增不改代码。无自有 CLI 的（智谱/DeepSeek）才走 Phase 1 provider 网关。
+- harness 状态语义：CLI 必须可执行入口就绪才 `ready`；仅有登录态目录为 `discovered`（装 CLI 后可用）。
