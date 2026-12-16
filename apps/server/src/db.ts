@@ -153,4 +153,37 @@ db.exec(`
     FOREIGN KEY (flow_id) REFERENCES flows(id)
   );
   CREATE INDEX IF NOT EXISTS idx_scheduled_jobs_next ON scheduled_jobs(enabled, next_run_at);
+
+  -- schemaVersion 5: 通知告警（见 scripts/migrations/005-alerts.sql）
+  CREATE TABLE IF NOT EXISTS alert_rules (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    event_type TEXT NOT NULL,
+    conditions_json TEXT NOT NULL DEFAULT '{}',
+    channel TEXT NOT NULL DEFAULT 'log',
+    webhook_env TEXT,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    cooldown_minutes INTEGER NOT NULL DEFAULT 15,
+    last_fired_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_alert_rules_enabled ON alert_rules(enabled, event_type);
+
+  CREATE TABLE IF NOT EXISTS alert_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_id TEXT NOT NULL,
+    rule_name TEXT NOT NULL,
+    source_run_id TEXT,
+    source_event_id INTEGER,
+    channel TEXT NOT NULL,
+    status TEXT NOT NULL,
+    message TEXT NOT NULL,
+    error TEXT,
+    created_at TEXT NOT NULL
+    -- 无外键：告警历史 append-only，规则删除后历史保留（见迁移 006）
+  );
+  CREATE INDEX IF NOT EXISTS idx_alert_events_created ON alert_events(created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_alert_events_rule ON alert_events(rule_id, created_at DESC);
 `);

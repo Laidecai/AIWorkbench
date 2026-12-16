@@ -114,4 +114,53 @@ export const api = {
   mcpTools: (serverId: string) => req<{
     serverId: string; tools: Array<{ name: string; description?: string }>;
   }>(`/api/mcp/servers/${encodeURIComponent(serverId)}/tools`),
+
+  // Phase 6: 告警与指标
+  metrics: () => req<{
+    runs: { total: number; completed: number; failed: number; successRate: number; avgDurationMs: number };
+    jobs: Record<string, number>;
+    flows: Record<string, number>;
+    usage: { calls: number; promptTokens: number; completionTokens: number; totalTokens: number; cost: number };
+    alerts: Record<string, number>;
+  }>('/api/metrics/overview'),
+  dailyMetrics: (days = 7) => req<{
+    days: number;
+    points: Array<{ date: string; runs: number; failures: number; jobs: number; tokens: number }>;
+  }>(`/api/metrics/daily?days=${days}`),
+  alertRules: () => req<{ rules: AlertRule[] }>('/api/alerts/rules'),
+  createAlertRule: (data: Omit<AlertRule, 'id' | 'lastFiredAt' | 'createdAt' | 'updatedAt'>) =>
+    req<AlertRule>('/api/alerts/rules', { method: 'POST', body: JSON.stringify(data) }),
+  updateAlertRule: (id: string, patch: Partial<AlertRule>) =>
+    req<AlertRule>(`/api/alerts/rules/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  deleteAlertRule: (id: string) => req<{ deleted: boolean }>(`/api/alerts/rules/${id}`, { method: 'DELETE' }),
+  alertEvents: (limit = 30) => req<{ alerts: AlertEvent[] }>(`/api/alerts/events?limit=${limit}`),
+  evaluateAlerts: () => req<{ sent: number; suppressed: number; failed: number }>('/api/alerts/evaluate', { method: 'POST' }),
 };
+
+export interface AlertRule {
+  id: string;
+  name: string;
+  description: string;
+  eventType: string;
+  conditions: Record<string, unknown>;
+  channel: 'log' | 'feishu' | 'wecom' | 'generic';
+  webhookEnv: string | null;
+  enabled: boolean;
+  cooldownMinutes: number;
+  lastFiredAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AlertEvent {
+  id: number;
+  ruleId: string;
+  ruleName: string;
+  sourceRunId: string | null;
+  sourceEventId: number | null;
+  channel: string;
+  status: 'sent' | 'suppressed' | 'failed';
+  message: string;
+  error: string | null;
+  createdAt: string;
+}

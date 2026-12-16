@@ -12,7 +12,7 @@
   "database": {
     "driver": "sqlite",
     "path": "data/workbench.db",
-    "schemaVersion": 4
+    "schemaVersion": 6
   },
   "scheduler": {
     "enabled": true,

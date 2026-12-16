@@ -13,6 +13,20 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.8.0] - 2026-12-16
+
+### Added
+
+- Phase 6 通知告警：告警规则 CRUD（事件类型 + conditions 过滤 + 冷却窗口），评估器按 rule+event 去重、按冷却窗口抑制，触发/抑制/失败全部追加 alert_events。
+- 通知渠道：log / 飞书 / 企微 / generic webhook，webhook URL 只存 env 变量名、密钥不入库；mock 模式只记录意图不发请求。
+- 运行指标聚合：`/api/metrics/overview`（成功率、失败率、耗时、队列吞吐、token 与费用）与 `/api/metrics/daily`（7 天时序）。
+- 前端运维 tab 新增「指标与告警」子页：指标卡片、趋势图、规则管理、告警历史。
+- 迁移 005（alert_rules / alert_events）、006（移除外键，保证删除规则后告警历史 append-only 保留）；schemaVersion 4→6。
+
+### Fixed
+
+- 删除有历史的告警规则时外键约束失败：迁移 006 重建 alert_events 去掉外键，规则可删除、历史完整保留。
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

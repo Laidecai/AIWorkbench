@@ -94,6 +94,12 @@ run_id | seq | event_type | payload_json | created_at
 - **MCP**（`mcp/client.ts`）：官方 SDK + stdio transport，`config/mcp-servers.json` 配置驱动。env 只允许 `${ENV_VAR}` 引用（schema 强制），密钥留在宿主环境。每次调用新建短连接、超时控制、调用后关闭；工具发现与调用全部追加事件（run_id = `mcp:<server>:<tool>`）。
 - **RAG 文件检索**：`loadDocumentsAsync()` 在检索时解析 `knowledge/` 下的 PDF/Excel/图片为文本，与 JSON 文档一起做 char-bigram TF-IDF，结果不落盘。
 
+## 告警与指标（Phase 6 实现）
+
+- **告警**（`alerts/`）：规则存 `alert_rules`（事件类型 + conditions + 渠道 + 冷却窗口）；评估器扫描 run_events，按 (rule_id, source_event_id) 去重、按冷却窗口抑制，结果写入 append-only 的 `alert_events`。通知渠道（log / 飞书 / 企微 / generic）的 webhook URL 只存 env 变量名，密钥不入库。
+- **指标**（`metrics/aggregate.ts`）：全部从现有表只读派生——成功率/失败率/平均耗时来自 flow_runs，队列吞吐来自 job_queue，token 与费用来自 usage_records，告警统计来自 alert_events。按天时序用 SQLite 递归 CTE 补零。
+- **迁移 006**：移除 alert_events 的 rule_id 外键，使规则删除后告警历史仍保留（append-only 契约优先于引用完整性）。
+
 ## 数据边界
 
 - `data/`：运行数据，不入库，靠迁移脚本管理结构。

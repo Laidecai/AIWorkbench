@@ -92,3 +92,10 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - MCP server 配置在 `config/mcp-servers.json`；env 值只能是 `${ENV_VAR}` 引用（schema 强制），真实密钥放 `.env.local` 或进程环境，禁止明文入库。
 - MCP ref 格式 `serverId::toolName`，工具发现与每次调用都追加事件（含耗时/错误），失败不隐藏；短连接调用后即关闭。
 - 工具节点执行统一走 `executeTool()`（async），新增 builtin 工具改 `config/tools.json` + `tools.ts` 的 switch，不改节点引擎。
+
+## 12. 告警与指标的额外约定
+
+- 告警规则只匹配事件流（run_events），conditions 用 `kind` / `errorContains` 过滤；同 (rule, event) 只处理一次，冷却窗口内抑制但记 suppressed 事件。
+- 通知渠道 webhook URL 只存 env 变量名（webhook_env），值从进程环境读；mock 模式只记意图不发请求。
+- alert_events 是 append-only：不设指向 alert_rules 的外键，规则删除后历史必须完整保留（迁移 006）。
+- 指标全部从现有表只读派生（flow_runs / job_queue / usage_records / alert_events），不落额外指标表；按天时序无数据补零。
