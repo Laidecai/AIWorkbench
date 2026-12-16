@@ -66,3 +66,13 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - worker 事件以 worker.id 作为事件流 run_id；回放时按 worker 列表逐个取。
 - 国内 agent 同样有官方 CLI + OAuth 登录态（qwen / kimi / arkcli / doubao-tui），与国外三巨头一样可直接驱动；驱动命令来自配置 `executable` + `cliPromptArg`，新增不改代码。无自有 CLI 的（智谱/DeepSeek）才走 Phase 1 provider 网关。
 - harness 状态语义：CLI 必须可执行入口就绪才 `ready`；仅有登录态目录为 `discovered`（装 CLI 后可用）。
+
+## 9. 流程引擎的额外约定
+
+- 流程定义契约在 `config/schemas/flow.schema.json`，节点类型固定五类（llm / branch / tool / rag / push）；新增节点类型必须同时改 schema、共享类型、引擎与前端画布。
+- 分支条件只能用受限比较（== != > < >= <= contains），**禁止 eval 或任意代码执行**。
+- 上下文引用统一 `{{nodeId}}`；节点输出存 `ctx[nodeId]`，禁止读写外部状态。
+- 知识库放 `knowledge/*.json`（示例入库、用户文档被 gitignore）；RAG 用 char-bigram TF-IDF，embedding 接口预留，替换 scoring 不改调用方。
+- 工具注册表 `config/tools.json` 不含密钥；mcp 工具当前只登记调用意图，不发起连接。
+- 推送 webhook 从 env 读取（变量名按渠道推导），流程定义只存渠道名；mock 模式绝不发真实网络请求。
+- 流程每次保存生成新版本快照（`flow_versions`），执行状态与事件可回放；schema 变更写迁移并递增 `database.schemaVersion`。

@@ -7,6 +7,7 @@ import { api } from './api';
 import HarnessPanel from './HarnessPanel';
 import OrchestrationCanvas from './OrchestrationCanvas';
 import EventLog from './EventLog';
+import FlowWorkspace from './FlowWorkspace';
 
 const C = { navy: '#2B4C6F', orange: '#C0714A', cream: '#FBF9F6', pale: '#E3ECF4', ink: '#1F3548' };
 
@@ -21,6 +22,7 @@ export default function App() {
   const [events, setEvents] = useState<StoredRunEvent[]>([]);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [mode, setMode] = useState<'orchestration' | 'flow'>('orchestration');
 
   const loadHarness = useCallback(async () => {
     try {
@@ -91,7 +93,26 @@ export default function App() {
   return (
     <div style={{ minHeight: '100vh', background: C.cream, color: C.ink }}>
       <div style={{ background: C.navy, color: C.cream, padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0, lineHeight: '60px', fontSize: 18 }}>AI Workbench · 多智能体编排</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+          <h2 style={{ margin: 0, lineHeight: '60px', fontSize: 18 }}>AI Workbench</h2>
+          <div style={{ display: 'flex', gap: 4 }}>
+            {([
+              ['orchestration', '并行编排'],
+              ['flow', '流程节点'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setMode(key)}
+                style={{
+                  background: mode === key ? C.cream : 'transparent',
+                  color: mode === key ? C.navy : C.cream,
+                  border: `1px solid ${C.cream}`, borderBottom: 'none',
+                  padding: '6px 14px', cursor: 'pointer', fontSize: 13,
+                }}
+              >{label}</button>
+            ))}
+          </div>
+        </div>
         <div style={{ fontSize: 12 }}>
           {error ? <Tag theme="danger">{error}</Tag> : <Tag theme="success">API 在线</Tag>}
           <Button size="small" variant="outline" theme="primary" style={{ marginLeft: 12, borderColor: C.cream }} onClick={() => void loadHarness()}>
@@ -100,6 +121,8 @@ export default function App() {
         </div>
       </div>
 
+      {mode === 'flow' ? <FlowWorkspace /> : (
+      <>
       <div style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', borderBottom: `1px solid ${C.pale}` }}>
         <div>
           <div style={{ fontSize: 11, color: '#5A7186', marginBottom: 4 }}>目标</div>
@@ -125,6 +148,8 @@ export default function App() {
         <div style={{ ...box, minWidth: 0 }}><OrchestrationCanvas state={state} /></div>
         <div style={box}><EventLog events={events} /></div>
       </div>
+      </>
+      )}
     </div>
   );
 }

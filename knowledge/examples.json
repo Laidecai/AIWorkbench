@@ -1,0 +1,26 @@
+[
+  {
+    "id": "kb-aiworkbench",
+    "title": "AI Workbench 项目定位",
+    "content": "AI Workbench 是本地运行的 AI 工作台，接多个国产大模型，用可视化工作流把它们串起来跑。采用配置驱动、追加式事件日志、harness 发现与本地登录态复用，借鉴 Orca 与 T3 Code 的并行编排思想。",
+    "tags": ["项目", "架构"]
+  },
+  {
+    "id": "kb-harness",
+    "title": "Harness 登录态发现",
+    "content": "Harness 发现层只读探测本机 agent 的登录态与可执行入口，绝不读取凭据内容。国内 agent 同样有官方 CLI 与 OAuth 登录：Qwen Code、Kimi Code、Ark CLI、doubao-tui，凭据留在宿主环境。",
+    "tags": ["harness", "登录态"]
+  },
+  {
+    "id": "kb-flow",
+    "title": "流程节点引擎",
+    "content": "流程引擎支持 llm、branch、tool、rag、push 五类节点。按拓扑顺序执行，分支节点用条件表达式选择 true 或 false 路径并跳过未选中的子树，节点输出写入上下文供后续节点引用。",
+    "tags": ["流程", "节点"]
+  },
+  {
+    "id": "kb-push",
+    "title": "Webhook 推送渠道",
+    "content": "推送节点支持飞书、企业微信、公众号模板三类渠道。密钥与 webhook 地址通过环境变量配置，不写入流程定义。mock 模式下只记录推送意图，不发起真实网络请求。",
+    "tags": ["推送", "安全"]
+  }
+]

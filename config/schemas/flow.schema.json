@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/flow.schema.json",
+  "title": "AI Workbench Flow Definition",
+  "description": "流程定义契约。节点类型固定五类；配置里禁止出现任何密钥字段，密钥一律走 .env.local 或本地登录态。",
+  "type": "object",
+  "required": ["version", "name", "nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "id": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "label", "config"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "position": {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        },
+        "config": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "type": "string", "enum": ["llm", "branch", "tool", "rag", "push"] },
+            "prompt": { "type": "string" },
+            "harnessId": { "type": "string" },
+            "model": { "type": "string" },
+            "expression": { "type": "string" },
+            "trueLabel": { "type": "string" },
+            "falseLabel": { "type": "string" },
+            "toolId": { "type": "string" },
+            "input": { "type": "string" },
+            "query": { "type": "string" },
+            "topK": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "collection": { "type": "string" },
+            "channel": { "type": "string" },
+            "template": { "type": "string" },
+            "message": { "type": "string" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "type": { "const": "branch" } } },
+              "then": { "required": ["expression"] }
+            },
+            {
+              "if": { "properties": { "type": { "const": "tool" } } },
+              "then": { "required": ["toolId"] }
+            },
+            {
+              "if": { "properties": { "type": { "const": "rag" } } },
+              "then": { "required": ["query"] }
+            },
+            {
+              "if": { "properties": { "type": { "const": "push" } } },
+              "then": { "required": ["channel"] }
+            }
+          ]
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "sourceHandle": { "type": "string", "enum": ["true", "false"] }
+      }
+    }
+  }
+}

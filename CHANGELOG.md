@@ -13,6 +13,21 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- Phase 3 流程节点引擎：llm / branch / tool / rag / push 五类节点，拓扑执行 + 上下文传递（`{{nodeId}}`）+ 分支跳过 + 追加式事件溯源。
+- 分支节点用受限条件解析（禁止 eval）；工具注册表配置化（`config/tools.json`），MCP 接入预留位与调用记录。
+- RAG 本地检索：char-bigram TF-IDF 余弦相似度，纯本地零依赖，EmbeddingProvider 接口预留；示例知识库 `knowledge/examples.json`。
+- 推送节点渠道配置化，webhook 密钥走 env 不入库；mock 模式只记录意图不发起真实请求。
+- 流程定义 JSON schema、CRUD、版本快照、导入导出、执行结果回放；前端新增「流程节点」视图。
+- 迁移 003（flow_runs 表），schemaVersion 2→3。
+
+### Fixed
+
+- 流程导出时中文名导致 `ERR_INVALID_CHAR`：改用 ASCII 安全文件名 + RFC 5987 编码原始名。
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

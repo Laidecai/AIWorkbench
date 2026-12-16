@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/tools.schema.json",
+  "title": "AI Workbench Tool Registry",
+  "description": "工具注册表契约。禁止任何密钥/凭据字段；mcp 工具仅登记 server 引用。",
+  "type": "object",
+  "required": ["version", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "notes": { "type": "string" },
+    "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "required": ["id", "name", "description", "driver", "ref"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "driver": { "type": "string", "enum": ["builtin", "mcp"] },
+        "ref": { "type": "string" },
+        "inputHint": { "type": "string" }
+      }
+    }
+  }
+}

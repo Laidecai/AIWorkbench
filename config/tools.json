@@ -1,0 +1,39 @@
+{
+  "$schema": "./schemas/tools.schema.json",
+  "version": 1,
+  "notes": "工具注册表。builtin 为本引擎内置实现；mcp 为预留接入点（Phase 4 补全），当前 mock 模式只登记调用意图不发起真实连接。禁止在配置中放置密钥。",
+  "tools": [
+    {
+      "id": "echo",
+      "name": "回显",
+      "description": "把输入原样返回，用于验证工具节点链路",
+      "driver": "builtin",
+      "ref": "echo",
+      "inputHint": "任意文本"
+    },
+    {
+      "id": "uppercase",
+      "name": "转大写",
+      "description": "把输入转为大写（英文场景）",
+      "driver": "builtin",
+      "ref": "uppercase",
+      "inputHint": "任意文本"
+    },
+    {
+      "id": "json-parse",
+      "name": "JSON 解析",
+      "description": "解析 JSON 字符串并返回摘要",
+      "driver": "builtin",
+      "ref": "json-parse",
+      "inputHint": "JSON 字符串"
+    },
+    {
+      "id": "mcp-example",
+      "name": "MCP 示例（预留）",
+      "description": "MCP server 接入预留位；当前仅登记调用，不发起连接",
+      "driver": "mcp",
+      "ref": "example-server",
+      "inputHint": "待 Phase 4 接入"
+    }
+  ]
+}

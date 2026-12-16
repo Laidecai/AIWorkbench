@@ -34,10 +34,16 @@ run_id | seq | event_type | payload_json | created_at
 
 会话与运行状态是事件日志的投影（fold），不是独立可变表。重放、审计、断点恢复都从同一份日志派生。崩溃时由 `run/interrupted` 事件闭合尾部。
 
-## 工作流引擎（规划）
+## 工作流引擎（Phase 3 实现）
 
-节点类型：LLM、条件分支、MCP 工具、文件解析、RAG 检索、HTTP/Webhook 推送、开始/结束。
-编排结果存为 `config/flows/*.json`（版本化、可 diff、可由 AI 生成和修改）；UI 拖拽后导出到同一格式。
+五类节点：`llm`（提示词 + harness）、`branch`（条件路由）、`tool`（内置 + MCP 预留）、`rag`（本地检索）、`push`（Webhook 渠道）。
+
+- **契约**：`config/schemas/flow.schema.json`，节点/边/位置全部 JSON 化，AI 可直接读写；流程存 `flows` 表并写 `flow_versions` 版本快照，UI 拖拽导出同一格式（双向同步）。
+- **执行**：`flow/engine.ts` 拓扑排序 → 逐节点执行 → 输出写入 `ctx[nodeId]`，后续节点用 `{{nodeId}}` 引用。分支节点用受限条件解析（`== != > < >= <= contains`，**禁止 eval**），把未选中 handle 的独占后代标记为 skipped，汇合点不跳过。
+- **事件溯源**：每个节点的 start/result/skip/error 追加到 `run_events`（run_id = flowRunId），执行结果存 `flow_runs.steps_json`，可完整回放。
+- **RAG**：`knowledge/*.json` 为知识源，char-bigram TF-IDF 余弦相似度，纯本地零依赖；`EmbeddingProvider` 接口预留，将来可替换 scoring 不改调用方。
+- **工具**：`config/tools.json` 注册表，builtin 立即执行，mcp 只记录调用意图（Phase 4 接真实 server）；任何配置都不含密钥。
+- **推送**：渠道 webhook 从 env 读取，流程定义只存渠道名；mock 模式只记录意图不发真实请求。
 
 ## Harness 发现与并行编排（Phase 2a/2b）
 

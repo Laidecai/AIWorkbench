@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-Phase 2（v0.4.0）：provider 网关、会话事件日志、用量统计、Agent harness 发现（含本地登录态）、并行 worker 编排、React Flow 可视化面板已就绪。已装 Kimi Code CLI 并识别登录态；继续按路线图推进 Phase 3。
+Phase 3（v0.5.0）：provider 网关、会话事件日志、用量统计、Agent harness 发现（含本地登录态）、并行 worker 编排、React Flow 可视化面板；新增流程节点引擎（LLM / 分支 / 工具 / RAG / 推送）、流程 JSON 双向同步与版本管理。已装 Kimi Code CLI 并识别登录态。
 
 ## 快速开始
 

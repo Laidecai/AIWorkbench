@@ -44,4 +44,36 @@ export const api = {
       events: import('@ai-workbench/shared').StoredRunEvent[];
       workerEvents: import('@ai-workbench/shared').StoredRunEvent[];
     }>(`/api/orchestration/runs/${runId}/events`),
+
+  // Phase 3: 流程定义与节点引擎
+  listFlows: () => req<{
+    total: number;
+    flows: Array<{ id: string; name: string; version: number; updatedAt: string; definition: import('@ai-workbench/shared').FlowDefinition }>;
+  }>('/api/flows'),
+  saveFlow: (definition: import('@ai-workbench/shared').FlowDefinition) =>
+    req<{ id: string; name: string; version: number }>('/api/flows', {
+      method: 'POST', body: JSON.stringify(definition),
+    }),
+  importFlow: (definition: import('@ai-workbench/shared').FlowDefinition) =>
+    req<{ id: string; name: string; version: number }>('/api/flows/import', {
+      method: 'POST', body: JSON.stringify(definition),
+    }),
+  runFlow: (definition: import('@ai-workbench/shared').FlowDefinition) =>
+    req<import('@ai-workbench/shared').FlowRunState>('/api/flows/run', {
+      method: 'POST', body: JSON.stringify(definition),
+    }),
+  runSavedFlow: (id: string) =>
+    req<import('@ai-workbench/shared').FlowRunState>(`/api/flows/${id}/run`, {
+      method: 'POST', body: JSON.stringify({}),
+    }),
+  getFlowRun: (runId: string) =>
+    req<import('@ai-workbench/shared').FlowRunState & { events: import('@ai-workbench/shared').StoredRunEvent[] }>(
+      `/api/flows/runs/${runId}`,
+    ),
+  tools: () => req<{ tools: import('@ai-workbench/shared').ToolDescriptor[] }>('/api/flows/meta/tools'),
+  ragSearch: (q: string, topK = 3) =>
+    req<{ query: string; documents: number; hits: import('@ai-workbench/shared').RAGHit[] }>(
+      `/api/flows/meta/rag?q=${encodeURIComponent(q)}&topK=${topK}`,
+    ),
+  exportUrl: (id: string) => `${API}/api/flows/${id}/export`,
 };

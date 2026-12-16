@@ -34,16 +34,20 @@
 - [x] harness 发现清单与并行 worker 状态面板（按来源区分状态文案）
 - [x] 追加式事件流实时轮询展示
 - [x] 创建 Run / 添加任务 / 派发 Harness 操作栏，启动自动恢复最近 Run
-- [ ] LLM / 分支 / 工具 / RAG / 推送节点（Phase 3）
-- [ ] 流程定义 JSON 双向同步（Phase 3）
-- [ ] 结果导出（Phase 3）
+- [x] LLM / 分支 / 工具 / RAG / 推送节点（Phase 3）
+- [x] 流程定义 JSON 双向同步（Phase 3）
+- [x] 结果导出（Phase 3）
 
-## Phase 3 — 工具与外部集成
+## Phase 3 — 工具与外部集成（完成 / v0.5.0）
 
-- [ ] MCP server 接入与调用记录
-- [ ] 文件解析（PDF / Excel / 图片）
-- [ ] RAG 本地检索（char-bigram TF-IDF，预留 embedding）
-- [ ] Webhook 推送（飞书 / 企微 / 公众号模板）
+- [x] 流程定义契约（`config/schemas/flow.schema.json`）+ 五类节点执行引擎
+- [x] 分支节点：受限条件表达式（== != > < >= <= contains，无 eval），跳过未选中子树
+- [x] 工具节点：内置工具（echo / uppercase / json-parse）+ MCP 接入预留位与调用记录
+- [x] RAG 本地检索：char-bigram TF-IDF（余弦相似度），embedding 接口预留，知识库 `knowledge/*.json`
+- [x] Webhook 推送节点：渠道配置化，密钥走 env，mock 模式只记录意图不发真实请求
+- [x] 流程 CRUD / 版本快照 / JSON 导入导出 / 执行结果回放
+- [ ] 文件解析（PDF / Excel / 图片）（待 Phase 4）
+- [ ] 真实 MCP server 连接（当前只登记调用意图）
 
 ## Phase 4 — 调度与运维
 

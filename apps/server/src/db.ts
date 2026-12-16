@@ -106,4 +106,15 @@ db.exec(`
     FOREIGN KEY (task_id) REFERENCES orchestration_tasks(id)
   );
   CREATE INDEX IF NOT EXISTS idx_workers_run_status ON orchestration_workers(run_id, status);
+
+  -- schemaVersion 3: 流程执行记录（见 scripts/migrations/003-flow-runs.sql）
+  CREATE TABLE IF NOT EXISTS flow_runs (
+    id TEXT PRIMARY KEY,
+    flow_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'running',
+    steps_json TEXT NOT NULL DEFAULT '[]',
+    started_at TEXT NOT NULL,
+    finished_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_started ON flow_runs(flow_id, started_at);
 `);

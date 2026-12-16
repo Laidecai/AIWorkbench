@@ -158,3 +158,80 @@ export interface OrchestrationState {
   tasks: OrchestrationTask[];
   workers: OrchestrationWorker[];
 }
+
+/** Phase 3: 流程定义与节点引擎 */
+export type FlowNodeType = 'llm' | 'branch' | 'tool' | 'rag' | 'push';
+
+/** 节点配置：类型不同则字段不同，用联合表达而非 any。 */
+export type FlowNodeConfig =
+  | { type: 'llm'; prompt: string; harnessId?: string; model?: string }
+  | { type: 'branch'; expression: string; trueLabel?: string; falseLabel?: string }
+  | { type: 'tool'; toolId: string; input?: string }
+  | { type: 'rag'; query: string; topK?: number; collection?: string }
+  | { type: 'push'; channel: string; template?: string; message?: string };
+
+export interface FlowNode {
+  id: string;
+  label: string;
+  config: FlowNodeConfig;
+  position?: { x: number; y: number };
+}
+
+export interface FlowEdge {
+  id: string;
+  source: string;
+  target: string;
+  /** branch 节点用 sourceHandle 区分 true / false 分支 */
+  sourceHandle?: 'true' | 'false';
+}
+
+export interface FlowDefinition {
+  version: 1;
+  id?: string;
+  name: string;
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  createdAt?: string;
+}
+
+export interface FlowRunStep {
+  nodeId: string;
+  nodeType: FlowNodeType;
+  status: 'pending' | 'running' | 'completed' | 'skipped' | 'failed';
+  output?: string;
+  branchTaken?: 'true' | 'false';
+  error?: string;
+}
+
+export interface FlowRunState {
+  runId: string;
+  flowId: string;
+  status: 'running' | 'completed' | 'failed';
+  steps: FlowRunStep[];
+  startedAt: string;
+  finishedAt?: string;
+}
+
+export interface ToolDescriptor {
+  id: string;
+  name: string;
+  description: string;
+  driver: 'builtin' | 'mcp';
+  /** 内置工具名或 MCP server 名；不含任何密钥 */
+  ref: string;
+  inputHint?: string;
+}
+
+export interface RAGDocument {
+  id: string;
+  title: string;
+  content: string;
+  tags?: string[];
+}
+
+export interface RAGHit {
+  docId: string;
+  title: string;
+  score: number;
+  excerpt: string;
+}
