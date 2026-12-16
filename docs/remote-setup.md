@@ -18,14 +18,17 @@ url.https://ghfast.top/https://github.com/.insteadof = https://github.com/
 
 环境代理（环境变量 `https_proxy`，当前随会话变化）可正常访问 GitHub，因此推送时**不要**用 `-c http.proxy=` 覆盖它。
 
-## 日常推送
+## 日常推送（重要）
+
+本机全局 `http.proxy` 指向失效端口，`git push` 会优先读它而忽略环境变量；且环境代理端口每次会话都会变。可靠推送方式 —— **显式把当前 `https_proxy` 注入 git**：
 
 ```bash
 cd /d/AIWorkbench
-git push origin main
+PROXY=$(env | grep -i '^https_proxy=' | head -1 | cut -d= -f2-)
+GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push origin main
 ```
 
-若某次推送超时，确认环境代理可用后重试即可。
+若推送超时，先用 `curl -sS --max-time 10 -o /dev/null -w "%{http_code}" https://api.github.com/repos/Laidecai/AIWorkbench` 确认通道，再重试。`origin` 的 `:443` 写法继续保留以绕过失效的 `insteadOf` 重写。
 
 ## 遇到 add/add 冲突时
 
