@@ -28,7 +28,25 @@ PROXY=$(env | grep -i '^https_proxy=' | head -1 | cut -d= -f2-)
 GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push origin main
 ```
 
-若推送超时，先用 `curl -sS --max-time 10 -o /dev/null -w "%{http_code}" https://api.github.com/repos/Laidecai/AIWorkbench` 确认通道，再重试。`origin` 的 `:443` 写法继续保留以绕过失效的 `insteadOf` 重写。
+若推送超时，先用 `curl -sS --max-time 10 -o /dev/null -w "%{http_code}" https://github.com/Laidecai/AIWorkbench` 确认通道（必须是 github.com，api.github.com 通不代表 git 协议通），再重试。`origin` 的 `:443` 写法继续保留以绕过失效的 `insteadOf` 重写。
+
+## 兜底：git 协议被代理阻断时
+
+若 `github.com` 的 CONNECT 隧道返回 502 但 `api.github.com` 正常（2026-12-16 出现过），用 REST API 重建 commit 推送：
+
+```bash
+node scripts/push-via-api.mjs
+```
+
+脚本从 git credential 读 token（不打印），逐 blob 上传 → 建 tree → 建 commit（保留 parent/author/message）→ 更新 ref。内容无损，但 commit SHA 会与本地不同。之后代理恢复时对齐历史：
+
+```bash
+PROXY=$(env | grep -i '^https_proxy=' | head -1 | cut -d= -f2-)
+git -c http.proxy="$PROXY" fetch origin main
+GIT_EDITOR=true git rebase --onto origin/main HEAD~1 HEAD --empty=drop
+git branch -f main HEAD && git checkout main
+git -c http.proxy="$PROXY" push origin main
+```
 
 ## 遇到 add/add 冲突时
 
