@@ -11,6 +11,8 @@ import { orchestrationRouter } from './routes/orchestration.js';
 import { flowsRouter } from './routes/flows.js';
 import { jobsRouter } from './routes/jobs.js';
 import { schedulerRouter } from './routes/scheduler.js';
+import { filesRouter } from './routes/files.js';
+import { mcpRouter } from './routes/mcp.js';
 import { startQueueWorker } from './scheduler/queue.js';
 import { startTimerScheduler } from './scheduler/timer.js';
 import { isMockMode } from './providers/chat.js';
@@ -33,6 +35,8 @@ app.use('/api/orchestration', orchestrationRouter);
 app.use('/api/flows', flowsRouter);
 app.use('/api/jobs', jobsRouter);
 app.use('/api/scheduler', schedulerRouter);
+app.use('/api/files', filesRouter);
+app.use('/api/mcp', mcpRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });

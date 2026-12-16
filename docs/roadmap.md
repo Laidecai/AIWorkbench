@@ -46,8 +46,8 @@
 - [x] RAG 本地检索：char-bigram TF-IDF（余弦相似度），embedding 接口预留，知识库 `knowledge/*.json`
 - [x] Webhook 推送节点：渠道配置化，密钥走 env，mock 模式只记录意图不发真实请求
 - [x] 流程 CRUD / 版本快照 / JSON 导入导出 / 执行结果回放
-- [ ] 文件解析（PDF / Excel / 图片）（待 Phase 4）
-- [ ] 真实 MCP server 连接（当前只登记调用意图）
+- [x] 文件解析（PDF / Excel / 图片）（Phase 5 完成）
+- [x] 真实 MCP server 连接（Phase 5 完成）
 
 ## Phase 4 — 调度与运维（完成 / v0.6.0）
 
@@ -56,8 +56,14 @@
 - [x] 流程版本管理与回滚（历史快照作为新版本写回，版本链只增不减）
 - [x] 配置校验与迁移脚本体系（001 基线 + 002/003/004，schema_migrations 执行记录，启动幂等）
 
-### 遗留（Phase 5 待做）
+### 遗留（Phase 6 待做）
 
-- [ ] 文件解析（PDF / Excel / 图片）
-- [ ] 真实 MCP server 连接（当前只登记调用意图）
+- [ ] 通知告警与运行指标面板
+
+## Phase 5 — 文件解析与 MCP（完成 / v0.7.0）
+
+- [x] 文件解析工具：PDF（pdf-parse v2）/ Excel（xlsx）/ 图片 OCR（tesseract.js，按需加载语言包），路径限工作区内、20MB 上限、加密 PDF 如实报错
+- [x] MCP server 真实接入：官方 SDK + stdio transport，配置驱动（config/mcp-servers.json），工具发现 + 调用 + 事件溯源，env 只接受 ${ENV_VAR} 引用
+- [x] RAG 接入文件解析：knowledge/ 下 PDF/Excel/图片运行时解析后参与 char-bigram 检索
+- [x] 前端工具面板展示 builtin/MCP 工具与 server 状态
 - [ ] 通知告警与运行指标面板

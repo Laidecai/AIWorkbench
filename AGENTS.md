@@ -84,3 +84,11 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - 失败重试指数退避（`retry_delay_ms * 2^(attempts-1)`），重试与失败都写事件，不静默吞错；到达 `maxAttempts` 才标 failed。
 - cron 为 5 段（min hour dom mon dow），dom 与 dow 同时限定时按 AND 处理；时区用 `scheduler.timezone`，下次执行时间按本地时区分量计算。
 - 数据库结构以 `scripts/migrations/*.sql` 为准；`apps/server/src/db.ts` 的 CREATE TABLE 仅为运行时兜底。新增表必须写迁移并 bump schemaVersion，`scripts/init-db.mjs` 幂等执行并记录到 `schema_migrations`。
+
+## 11. 文件解析与 MCP 的额外约定
+
+- 文件路径必须在 ROOT 内（禁止 `../` 越界），单文件≤20MB；mock 模式只返回意图，不读真实文件、不下载 OCR 语言包。
+- 加密 PDF 如实报错（空口令可试，AES 打开口令不绕过）；tesseract.js 语言包按需加载，不在安装时预下载。
+- MCP server 配置在 `config/mcp-servers.json`；env 值只能是 `${ENV_VAR}` 引用（schema 强制），真实密钥放 `.env.local` 或进程环境，禁止明文入库。
+- MCP ref 格式 `serverId::toolName`，工具发现与每次调用都追加事件（含耗时/错误），失败不隐藏；短连接调用后即关闭。
+- 工具节点执行统一走 `executeTool()`（async），新增 builtin 工具改 `config/tools.json` + `tools.ts` 的 switch，不改节点引擎。

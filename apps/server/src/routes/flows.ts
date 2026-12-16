@@ -5,7 +5,8 @@ import { listFlows, getFlow, saveFlow, deleteFlow, listFlowVersions, getFlowVers
 import { executeFlow, getFlowRun } from '../flow/engine.js';
 import { getRunEvents } from '../events.js';
 import { loadToolRegistry } from '../flow/tools.js';
-import { search, loadDocuments } from '../flow/rag.js';
+import { search, loadDocumentsAsync } from '../flow/rag.js';
+import { isMockMode } from '../providers/chat.js';
 
 export const flowsRouter = Router();
 
@@ -120,8 +121,9 @@ flowsRouter.get('/meta/tools', (_req, res) => {
 });
 
 /** RAG 检索（供前端调试与节点配置预览）。 */
-flowsRouter.get('/meta/rag', (req, res) => {
+flowsRouter.get('/meta/rag', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : '';
   const topK = Number(req.query.topK ?? 3);
-  res.json({ query: q, documents: loadDocuments().length, hits: q ? search(q, { topK }) : [] });
+  const docs = await loadDocumentsAsync('knowledge', isMockMode());
+  res.json({ query: q, documents: docs.length, hits: q ? search(q, { topK, docs }) : [] });
 });

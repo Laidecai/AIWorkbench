@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/tools.schema.json",
   "version": 1,
-  "notes": "工具注册表。builtin 为本引擎内置实现；mcp 为预留接入点（Phase 4 补全），当前 mock 模式只登记调用意图不发起真实连接。禁止在配置中放置密钥。",
+  "notes": "工具注册表。builtin 为本引擎内置实现（含文件解析）；mcp 走真实 MCP server（配置见 config/mcp-servers.json，ref 格式 serverId::toolName）。禁止在配置中放置密钥。",
   "tools": [
     {
       "id": "echo",
@@ -28,12 +28,20 @@
       "inputHint": "JSON 字符串"
     },
     {
-      "id": "mcp-example",
-      "name": "MCP 示例（预留）",
-      "description": "MCP server 接入预留位；当前仅登记调用，不发起连接",
+      "id": "file-parse",
+      "name": "文件解析",
+      "description": "解析 PDF / Excel / 图片(OCR) 为文本，路径限工作区内、单文件≤20MB",
+      "driver": "builtin",
+      "ref": "file-parse",
+      "inputHint": "相对路径，或 JSON {\"path\":\"...\",\"ocrLang\":\"chi_sim\"}"
+    },
+    {
+      "id": "fs-read",
+      "name": "MCP 文件读取（示例）",
+      "description": "filesystem MCP server 的 read_file 工具，默认 server 禁用",
       "driver": "mcp",
-      "ref": "example-server",
-      "inputHint": "待 Phase 4 接入"
+      "ref": "filesystem::read_file",
+      "inputHint": "工具参数 JSON，如 {\"path\":\"/knowledge/examples.json\"}"
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type {
-  FlowDefinition, FlowNodeType, FlowRunState, StoredRunEvent,
+  FlowDefinition, FlowNodeType, FlowRunState, StoredRunEvent, ToolDescriptor,
 } from '@ai-workbench/shared';
 import { api } from './api';
 import FlowPanel from './FlowPanel';
@@ -31,6 +31,8 @@ export default function FlowWorkspace() {
   const [runState, setRunState] = useState<FlowRunState | null>(null);
   const [events, setEvents] = useState<StoredRunEvent[]>([]);
   const [notice, setNotice] = useState('');
+  const [tools, setTools] = useState<ToolDescriptor[]>([]);
+  const [mcpServers, setMcpServers] = useState<Array<{ id: string; name: string; enabled: boolean }>>([]);
 
   const loadFlows = useCallback(async () => {
     try {
@@ -39,7 +41,11 @@ export default function FlowWorkspace() {
     } catch (e) { setNotice(String(e)); }
   }, []);
 
-  useEffect(() => { void loadFlows(); }, [loadFlows]);
+  useEffect(() => {
+    void loadFlows();
+    api.tools().then((r) => setTools(r.tools)).catch(() => {});
+    api.mcpServers().then((r) => setMcpServers(r.servers)).catch(() => {});
+  }, [loadFlows]);
 
   const handleLoad = async (id: string) => {
     try {
@@ -114,7 +120,7 @@ export default function FlowWorkspace() {
     <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 320px', gap: 12, padding: 16, height: 'calc(100vh - 96px)' }}>
       <div style={box}>
         <FlowPanel
-          flows={flows} definition={definition} notice={notice}
+          flows={flows} definition={definition} tools={tools} mcpServers={mcpServers} notice={notice}
           onLoad={(id) => void handleLoad(id)}
           onNew={handleNew}
           onRename={(name) => definition && setDefinition({ ...definition, name })}

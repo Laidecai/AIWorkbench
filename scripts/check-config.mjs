@@ -35,6 +35,7 @@ const providers = validate('config/providers.json', 'config/schemas/providers.sc
 validate('config/harnesses.json', 'config/schemas/harnesses.schema.json');
 validate('config/pricing.json', 'config/schemas/pricing.schema.json');
 validate('config/tools.json', 'config/schemas/tools.schema.json');
+validate('config/mcp-servers.json', 'config/schemas/mcp-servers.schema.json');
 
 const envPath = join(ROOT, '.env.local');
 const envKeys = new Set();

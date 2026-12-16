@@ -5,7 +5,7 @@
  * 安全：branch 表达式用受限比较解析，禁止 eval；push 密钥走 env，不入库。
  */
 import type { FlowNode, FlowNodeConfig } from '@ai-workbench/shared';
-import { search } from './rag.js';
+import { search, loadDocumentsAsync } from './rag.js';
 import { loadToolRegistry, executeTool } from './tools.js';
 
 export interface NodeContext {
@@ -76,12 +76,14 @@ export async function executeNode(
       const registry = loadToolRegistry();
       const tool = registry.tools.find((t) => t.id === cfg.toolId);
       if (!tool) return { output: '', error: `未知工具: ${cfg.toolId}` };
-      const result = executeTool(tool, input, options.mock);
+      const result = await executeTool(tool, input, options.mock);
       return { output: result.output, error: result.error, meta: { toolId: tool.id, driver: tool.driver } };
     }
     case 'rag': {
       const query = interpolate(cfg.query, ctx);
-      const hits = search(query, { topK: cfg.topK ?? 3, docs: undefined });
+      // 知识库含 JSON + PDF/Excel/图片（异步解析），mock 模式不读真实文件
+      const docs = await loadDocumentsAsync('knowledge', options.mock);
+      const hits = search(query, { topK: cfg.topK ?? 3, docs });
       const output = hits.length
         ? hits.map((h, i) => `[${i + 1}] ${h.title} (${h.score}) ${h.excerpt}`).join('\n')
         : '未检索到相关文档';

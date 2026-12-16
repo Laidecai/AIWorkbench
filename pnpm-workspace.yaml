@@ -7,5 +7,7 @@ packages:
 onlyBuiltDependencies:
   - esbuild
 allowBuilds:
-  better-sqlite3: set this to true or false
-  esbuild: set this to true or false
+  better-sqlite3: false
+  esbuild: true
+  # tesseract.js 的 postinstall 仅用于预下载语言包；本项目按需加载，明确禁用构建脚本
+  tesseract.js: false

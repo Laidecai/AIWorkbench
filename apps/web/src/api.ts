@@ -102,4 +102,16 @@ export const api = {
     }),
   deleteSchedule: (id: string) => req<{ deleted: boolean }>(`/api/scheduler/${id}`, { method: 'DELETE' }),
   tickSchedules: () => req<{ fired: number }>('/api/scheduler/tick', { method: 'POST' }),
+
+  // Phase 5: 文件解析与 MCP
+  parseFile: (path: string, ocrLang?: string) =>
+    req<{ text: string; kind: string; bytes: number; meta: Record<string, unknown> }>('/api/files/parse', {
+      method: 'POST', body: JSON.stringify({ path, ocrLang }),
+    }),
+  mcpServers: () => req<{
+    servers: Array<{ id: string; name: string; enabled: boolean; command: string }>;
+  }>('/api/mcp/servers'),
+  mcpTools: (serverId: string) => req<{
+    serverId: string; tools: Array<{ name: string; description?: string }>;
+  }>(`/api/mcp/servers/${encodeURIComponent(serverId)}/tools`),
 };

@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-Phase 4（v0.6.0）：provider 网关、会话事件日志、用量统计、Agent harness 发现（含本地登录态）、并行 worker 编排、React Flow 可视化面板、流程节点引擎（LLM / 分支 / 工具 / RAG / 推送）、流程 JSON 双向同步与版本管理；新增任务队列与并发控制、失败重试、cron 定时任务、流程版本回滚、数据库迁移体系。已装 Kimi Code CLI 并识别登录态，Git 走 SSH 直连。
+Phase 5（v0.7.0）：provider 网关、会话事件日志、用量统计、Agent harness 发现（含本地登录态）、并行 worker 编排、React Flow 可视化面板、流程节点引擎（LLM / 分支 / 工具 / RAG / 推送）、流程 JSON 双向同步与版本管理、任务队列与并发控制、失败重试、cron 定时任务、流程版本回滚、数据库迁移体系；新增文件解析（PDF / Excel / 图片 OCR）、MCP server 真实接入、RAG 文件检索。已装 Kimi Code CLI 并识别登录态，Git 走 SSH 443 直连。
 
 ## 快速开始
 

@@ -88,6 +88,12 @@ run_id | seq | event_type | payload_json | created_at
 - **版本回滚**：`flow_versions` 保存每次保存的快照；回滚读取历史快照作为新版本写回（version+1），历史链完整保留。
 - **迁移体系**：`scripts/migrations/NNN-*.sql` 为结构权威来源，`schema_migrations` 记录已执行版本，`init-db.mjs` 幂等执行并校验 `app.json` 的 schemaVersion 与实际一致。
 
+## 文件解析与 MCP（Phase 5 实现）
+
+- **文件解析**（`files/parse.ts`）：按扩展名分派到 pdf-parse v2（PDF）、xlsx（Excel，逐 sheet TSV）、tesseract.js（图片 OCR）。沙箱：路径限 ROOT 内、20MB 上限、加密 PDF 如实报错。mock 模式零文件读取、零语言包下载。
+- **MCP**（`mcp/client.ts`）：官方 SDK + stdio transport，`config/mcp-servers.json` 配置驱动。env 只允许 `${ENV_VAR}` 引用（schema 强制），密钥留在宿主环境。每次调用新建短连接、超时控制、调用后关闭；工具发现与调用全部追加事件（run_id = `mcp:<server>:<tool>`）。
+- **RAG 文件检索**：`loadDocumentsAsync()` 在检索时解析 `knowledge/` 下的 PDF/Excel/图片为文本，与 JSON 文档一起做 char-bigram TF-IDF，结果不落盘。
+
 ## 数据边界
 
 - `data/`：运行数据，不入库，靠迁移脚本管理结构。

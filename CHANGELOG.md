@@ -13,6 +13,16 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.7.0] - 2026-12-16
+
+### Added
+
+- Phase 5 文件解析：`file-parse` 工具（PDF via pdf-parse v2 / Excel via xlsx / 图片 OCR via tesseract.js），路径限工作区内、单文件≤20MB、加密 PDF 如实报错、mock 零联网。
+- MCP 真实接入：官方 SDK + stdio transport，`config/mcp-servers.json` 配置驱动（env 仅 `${ENV_VAR}` 引用、密钥不入库），工具发现 + 调用 + 事件溯源；本地 echo-server 验证通过。
+- RAG 接入文件解析：`knowledge/` 下 PDF/Excel/图片运行时解析后参与 char-bigram 检索（无需落盘）。
+- 前端工具面板展示 5 个工具与 3 个 MCP server 状态。
+- `pnpm-workspace.yaml` 明确 tesseract.js 构建脚本策略（禁用 postinstall，按需加载语言包）。
+
 ## [0.6.0] - 2026-12-16
 
 ### Added

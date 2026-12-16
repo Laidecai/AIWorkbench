@@ -4,7 +4,7 @@
  * 文档来自 knowledge/*.json，只读，不写回。
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { ROOT } from '../config.js';
 import type { RAGDocument, RAGHit } from '@ai-workbench/shared';
 
@@ -59,6 +59,34 @@ export function loadDocuments(dir = 'knowledge'): RAGDocument[] {
       }
     } catch {
       // 单文件解析失败不影响其他文档
+    }
+  }
+  return docs;
+}
+
+/**
+ * 异步加载文档：JSON + knowledge/ 下的 PDF / Excel / 图片（解析为文本后检索）。
+ * 单个文件解析失败不影响其他文档；解析结果不落盘，每次检索时按需重算。
+ */
+export async function loadDocumentsAsync(dir = 'knowledge', mock = false): Promise<RAGDocument[]> {
+  const docs = loadDocuments(dir);
+  const base = join(ROOT, dir);
+  const FILE_EXTS = ['.pdf', '.xls', '.xlsx', '.csv', '.png', '.jpg', '.jpeg', '.webp', '.bmp'];
+  const { parseFile } = await import('../files/parse.js');
+  for (const file of readdirSync(base)) {
+    if (!FILE_EXTS.includes(extname(file).toLowerCase())) continue;
+    try {
+      const result = await parseFile(join(dir, file), { mock });
+      if (result.text.trim()) {
+        docs.push({
+          id: `file:${file}`,
+          title: `文件: ${file}`,
+          content: result.text,
+          tags: ['文件解析', result.kind],
+        });
+      }
+    } catch {
+      // 解析失败的文件跳过，不中断检索
     }
   }
   return docs;

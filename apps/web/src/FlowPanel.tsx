@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Input, Select } from 'tdesign-react';
-import type { FlowDefinition, FlowNodeType } from '@ai-workbench/shared';
+import type { FlowDefinition, FlowNodeType, ToolDescriptor } from '@ai-workbench/shared';
 
 interface FlowSummary {
   id: string; name: string; version: number;
@@ -9,6 +9,8 @@ interface FlowSummary {
 interface Props {
   flows: FlowSummary[];
   definition: FlowDefinition | null;
+  tools: ToolDescriptor[];
+  mcpServers: Array<{ id: string; name: string; enabled: boolean }>;
   notice: string;
   onLoad: (id: string) => void;
   onNew: () => void;
@@ -29,7 +31,7 @@ const TYPES: Array<{ value: FlowNodeType; label: string }> = [
 ];
 
 export default function FlowPanel({
-  flows, definition, notice, onLoad, onNew, onRename, onAddNode, onSave, onRun, onExport, onImport,
+  flows, definition, tools, mcpServers, notice, onLoad, onNew, onRename, onAddNode, onSave, onRun, onExport, onImport,
 }: Props) {
   const [importText, setImportText] = useState('');
   return (
@@ -97,6 +99,26 @@ export default function FlowPanel({
           <div style={{ fontSize: 12, color: '#7C93A8' }}>新建或选择流程后编辑</div>
         )}
         {notice && <div style={{ fontSize: 11, color: '#C0714A', marginTop: 8, wordBreak: 'break-all' }}>{notice}</div>}
+      </div>
+
+      <div style={{ borderTop: '1px solid #E3ECF4', marginTop: 12, paddingTop: 8 }}>
+        <div style={{ fontWeight: 600, marginBottom: 6 }}>可用工具（{tools.length}）</div>
+        {tools.map((t) => (
+          <div key={t.id} style={{ fontSize: 11, padding: '4px 0', borderBottom: '1px solid #F0F4F8' }}>
+            <code style={{ color: '#2B4C6F' }}>{t.id}</code>
+            <span style={{ color: '#5A7186', marginLeft: 6 }}>{t.driver}</span>
+          </div>
+        ))}
+        <div style={{ fontWeight: 600, margin: '10px 0 6px' }}>MCP Server（{mcpServers.length}）</div>
+        {mcpServers.length === 0 && <div style={{ fontSize: 11, color: '#7C93A8' }}>未配置</div>}
+        {mcpServers.map((s) => (
+          <div key={s.id} style={{ fontSize: 11, padding: '4px 0' }}>
+            <code style={{ color: '#2B4C6F' }}>{s.id}</code>
+            <span style={{ marginLeft: 6, color: s.enabled ? '#3F7D6E' : '#7C93A8' }}>
+              {s.enabled ? '已启用' : '未启用'}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

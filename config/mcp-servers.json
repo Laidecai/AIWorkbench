@@ -1,0 +1,44 @@
+{
+  "$schema": "./schemas/mcp-servers.schema.json",
+  "version": 1,
+  "servers": [
+    {
+      "id": "filesystem",
+      "name": "文件系统 MCP（官方示例）",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "knowledge"
+      ],
+      "enabled": false,
+      "timeoutMs": 30000,
+      "notes": "默认禁用。启用前需先 npx 拉取 server 包；网络不稳时保持 false。"
+    },
+    {
+      "id": "echo-test",
+      "name": "Echo MCP（本地验证用）",
+      "command": "node",
+      "args": [
+        "apps/server/scripts/mcp-servers/echo-server.mjs"
+      ],
+      "enabled": false,
+      "timeoutMs": 15000,
+      "notes": "本地最小 MCP server，暴露 echo 工具，用于验证 SDK 接入与调用记录；默认禁用。"
+    },
+    {
+      "id": "custom",
+      "name": "自定义 MCP server（模板）",
+      "command": "node",
+      "args": [
+        "scripts/mcp-servers/custom.mjs"
+      ],
+      "env": {
+        "EXAMPLE_TOKEN": "${CUSTOM_MCP_TOKEN}"
+      },
+      "enabled": false,
+      "timeoutMs": 30000,
+      "notes": "模板：command/args 按实际 server 改；env 只能写 ${ENV_VAR} 引用，密钥放 .env.local。"
+    }
+  ]
+}

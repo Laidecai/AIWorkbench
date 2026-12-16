@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/mcp-servers.schema.json",
+  "title": "AI Workbench MCP Servers",
+  "description": "MCP server 注册表。env 值只允许 ${ENV_VAR} 引用（从 .env.local/进程环境读取），禁止明文密钥。",
+  "type": "object",
+  "required": ["version", "servers"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "servers": { "type": "array", "items": { "$ref": "#/$defs/server" } }
+  },
+  "$defs": {
+    "server": {
+      "type": "object",
+      "required": ["id", "name", "command"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string" },
+        "command": { "type": "string" },
+        "args": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "env": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^\\$\\{[A-Z][A-Z0-9_]*\\}$" },
+          "description": "值必须是 ${ENV_VAR} 引用，禁止明文"
+        },
+        "enabled": { "type": "boolean", "default": true },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "default": 30000 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
