@@ -3,7 +3,17 @@
 ## 当前状态（2026-12-16 更新：SSH 为主通道）
 
 - 仓库：https://github.com/Laidecai/AIWorkbench （Private）
-- 本地 `origin`：`git@github.com:Laidecai/AIWorkbench.git`（SSH，直连 22 端口）
+- 本地 `origin`：`git@github.com:Laidecai/AIWorkbench.git`（SSH，走 `ssh.github.com:443`）
+- 端口 22 在本机会波动超时；SSH config 已切到 GitHub 官方的 443 备用通道（更稳定，能穿过多数防火墙/代理）：
+  ```
+  Host github.com
+    HostName ssh.github.com
+    Port 443
+    User git
+    IdentityFile ~/.ssh/id_ed25519_aiworkbench
+    IdentitiesOnly yes
+  ```
+  首次切换需 `ssh-keyscan -p 443 ssh.github.com >> ~/.ssh/known_hosts`。
 - SSH 密钥：`~/.ssh/id_ed25519_aiworkbench`（ed25519，注释 `aiworkbench@laidecai-github`），公钥已登记到 GitHub 账户。
 - 本地与远程 HEAD 一致（`d10c01c`）。
 
