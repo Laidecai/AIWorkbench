@@ -1,10 +1,22 @@
 # GitHub 远程配置（已完成）
 
-## 当前状态
+## 当前状态（2026-12-16 更新：SSH 为主通道）
 
 - 仓库：https://github.com/Laidecai/AIWorkbench （Private）
-- 本地 `origin`：`https://github.com:443/Laidecai/AIWorkbench.git`
-- 推送已打通，本地与远程 HEAD 一致。
+- 本地 `origin`：`git@github.com:Laidecai/AIWorkbench.git`（SSH，直连 22 端口）
+- SSH 密钥：`~/.ssh/id_ed25519_aiworkbench`（ed25519，注释 `aiworkbench@laidecai-github`），公钥已登记到 GitHub 账户。
+- 本地与远程 HEAD 一致（`d10c01c`）。
+
+## 日常推送（SSH，首选）
+
+```bash
+cd /d/AIWorkbench
+git push origin main
+```
+
+SSH 直连不经过 HTTP 代理，稳定；不再需要注入代理端口。验证通道：`ssh -T git@github.com`，应返回 `Hi Laidecai! ... successfully authenticated`。
+
+下方 HTTPS 代理方案与 API 兜底脚本保留作为 SSH 不可用时的备选。
 
 ## 为什么 origin 带 `:443`
 
