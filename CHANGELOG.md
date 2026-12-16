@@ -13,6 +13,18 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- Phase 2c 前端可视化：React Flow 编排画布（Run → Task → Worker）、harness 发现清单、追加式事件流实时面板、创建/派发操作栏、启动恢复最近 Run。深海蓝配色规范。
+- 安装 Kimi Code CLI（`kimi-code@2.9.0`，兼容 Node 22）到全局 npm 目录（已在用户 PATH，未改 PATH）；本机 `~/.kimi-code` 登录态被识别为 ready。
+- 编排路由 `GET /api/orchestration/runs`（最近 Run 列表）。
+
+### Fixed
+
+- harness 状态文案按来源区分（API key 显示「待配密钥」而非「待装 CLI」）。
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed

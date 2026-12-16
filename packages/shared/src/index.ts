@@ -99,3 +99,62 @@ export interface UsageSummaryRow {
   costEstimate: number;
   known: boolean;
 }
+
+/** Phase 2: Harness 发现与并行编排 */
+export type HarnessSourceKind = 'cli-subscription' | 'api-key' | 'desktop-client' | 'host-agent';
+export type HarnessDriver = 'cli' | 'api' | 'host' | 'none' | 'unconfirmed';
+export type HarnessStatus = 'ready' | 'discovered' | 'unavailable';
+
+export interface DiscoveredHarness {
+  id: string;
+  name: string;
+  sourceKind: HarnessSourceKind;
+  driver: HarnessDriver;
+  capabilities: string[];
+  status: HarnessStatus;
+  detected: Record<string, boolean>;
+  executable?: string;
+  cliPromptArg?: string;
+  loginHint?: string;
+  notes?: string;
+}
+
+export interface DiscoverySummary {
+  total: number;
+  ready: number;
+  drivable: number;
+  bySourceKind: Record<string, number>;
+}
+
+export interface OrchestrationTask {
+  id: string;
+  runId: string;
+  title: string;
+  spec: string;
+  status: string;
+  depends: string[];
+}
+
+export interface OrchestrationWorker {
+  id: string;
+  runId: string;
+  taskId: string;
+  harnessId: string;
+  worktreePath: string | null;
+  branch: string | null;
+  status: string;
+  mock: boolean;
+}
+
+export interface OrchestrationRun {
+  id: string;
+  objective: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface OrchestrationState {
+  run: OrchestrationRun;
+  tasks: OrchestrationTask[];
+  workers: OrchestrationWorker[];
+}

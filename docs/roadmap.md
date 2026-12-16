@@ -28,13 +28,15 @@
 - [x] Run/Task/Worker 编排模型 + git worktree 隔离（迁移 002，schemaVersion 2）
 - [x] mock 模式并行验证 + 追加式事件回放
 
-### 2c — 前端可视化（待做）
+### 2c — 前端可视化（完成）
 
-- [ ] React Flow 画布与节点面板
-- [ ] harness 发现清单与并行 worker 状态面板
-- [ ] LLM / 分支 / 工具 / RAG / 推送节点
-- [ ] 流程定义 JSON 双向同步
-- [ ] 节点实时日志与结果导出
+- [x] React Flow 画布：Run → Task → Worker 节点图，深海蓝配色规范
+- [x] harness 发现清单与并行 worker 状态面板（按来源区分状态文案）
+- [x] 追加式事件流实时轮询展示
+- [x] 创建 Run / 添加任务 / 派发 Harness 操作栏，启动自动恢复最近 Run
+- [ ] LLM / 分支 / 工具 / RAG / 推送节点（Phase 3）
+- [ ] 流程定义 JSON 双向同步（Phase 3）
+- [ ] 结果导出（Phase 3）
 
 ## Phase 3 — 工具与外部集成
 

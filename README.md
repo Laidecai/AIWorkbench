@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-Phase 1（v0.1.0）：配置体系、安全边界、AI 修改契约、provider 网关、会话事件日志、用量统计已就绪；可视化编排与工作流引擎按路线图逐步实现。
+Phase 2（v0.4.0）：provider 网关、会话事件日志、用量统计、Agent harness 发现（含本地登录态）、并行 worker 编排、React Flow 可视化面板已就绪。已装 Kimi Code CLI 并识别登录态；继续按路线图推进 Phase 3。
 
 ## 快速开始
 

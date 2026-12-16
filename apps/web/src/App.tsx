@@ -1,78 +1,130 @@
-import { useEffect, useState } from 'react';
-import { Button, Card, Layout, Tag } from 'tdesign-react';
-import type { ProviderInfo } from '@ai-workbench/shared';
+import { useCallback, useEffect, useState } from 'react';
+import { Button, Input, Tag } from 'tdesign-react';
+import type {
+  DiscoveredHarness, OrchestrationState, StoredRunEvent,
+} from '@ai-workbench/shared';
+import { api } from './api';
+import HarnessPanel from './HarnessPanel';
+import OrchestrationCanvas from './OrchestrationCanvas';
+import EventLog from './EventLog';
 
-const { Header, Content } = Layout;
-const API = 'http://127.0.0.1:3780';
+const C = { navy: '#2B4C6F', orange: '#C0714A', cream: '#FBF9F6', pale: '#E3ECF4', ink: '#1F3548' };
 
 export default function App() {
-  const [health, setHealth] = useState<Record<string, unknown> | null>(null);
-  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [harnesses, setHarnesses] = useState<DiscoveredHarness[]>([]);
+  const [selectedHarness, setSelectedHarness] = useState<string | null>(null);
+  const [objective, setObjective] = useState('并行审查：同一任务交给多个 agent');
+  const [taskTitle, setTaskTitle] = useState('任务 1');
+  const [taskSpec, setTaskSpec] = useState('检查项目结构并给出改进建议');
+  const [runId, setRunId] = useState<string | null>(null);
+  const [state, setState] = useState<OrchestrationState | null>(null);
+  const [events, setEvents] = useState<StoredRunEvent[]>([]);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
-  const refresh = async () => {
+  const loadHarness = useCallback(async () => {
     try {
-      const [h, p] = await Promise.all([
-        fetch(`${API}/api/health`).then((r) => r.json()),
-        fetch(`${API}/api/providers`).then((r) => r.json()),
-      ]);
-      setHealth(h as Record<string, unknown>);
-      setProviders((p.providers as ProviderInfo[]) ?? []);
+      const h = await api.harness();
+      setHarnesses(h.harnesses);
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(`后端未连接：${String(e)}`);
     }
-  };
-
-  useEffect(() => {
-    void refresh();
   }, []);
 
-  return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ background: '#2B4C6F', color: '#FBF9F6', padding: '0 24px' }}>
-        <h2 style={{ margin: 0, lineHeight: '64px' }}>AI Workbench</h2>
-      </Header>
-      <Content style={{ padding: 24 }}>
-        <Card title="服务状态" style={{ marginBottom: 16 }}>
-          {error ? (
-            <p style={{ color: '#C0714A' }}>后端未连接：{error}</p>
-          ) : (
-            <p>API 运行中 · 版本 {String(health?.version ?? '-')} · 已存事件 {String(health?.storedEvents ?? '-')}</p>
-          )}
-          <Button theme="primary" onClick={() => void refresh()}>
-            刷新
-          </Button>
-        </Card>
+  const refreshRun = useCallback(async (id: string) => {
+    try {
+      const [s, ev] = await Promise.all([api.getRun(id), api.getEvents(id)]);
+      setState(s);
+      setEvents([...ev.events, ...ev.workerEvents]);
+    } catch (e) {
+      setNotice(String(e));
+    }
+  }, []);
 
-        <Card title="Provider 接口">
-          <p style={{ color: '#666' }}>密钥仅显示「已配置 / 未配置」，不显示值。</p>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {providers.map((p) => (
-              <li
-                key={p.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '10px 0',
-                  borderBottom: '1px solid #E3ECF4',
-                }}
-              >
-                <strong>{p.name}</strong>
-                <code>{p.id}</code>
-                <Tag theme={p.hasKey ? 'success' : 'warning'}>
-                  {p.hasKey ? '密钥已配置' : '待配置密钥'}
-                </Tag>
-                <Tag theme={p.enabled ? 'primary' : 'default'}>
-                  {p.enabled ? '启用' : '预留'}
-                </Tag>
-                <span style={{ color: '#666', fontSize: 12 }}>{p.defaultModel}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </Content>
-    </Layout>
+  useEffect(() => {
+    void loadHarness();
+    // 恢复现场：启动时载入最近一条 Run。
+    api.listRuns()
+      .then((r) => { if (r.runs.length > 0) setRunId(r.runs[0].id); })
+      .catch(() => { /* 后端未起时忽略，loadHarness 已提示 */ });
+  }, [loadHarness]);
+  useEffect(() => {
+    if (!runId) return;
+    void refreshRun(runId);
+    const timer = window.setInterval(() => void refreshRun(runId), 3000);
+    return () => window.clearInterval(timer);
+  }, [runId, refreshRun]);
+
+  const handleCreateRun = async () => {
+    try {
+      const r = await api.createRun(objective.trim() || '未命名 Run');
+      setRunId(r.id);
+      setNotice(`Run 已创建：${r.id.slice(0, 8)}`);
+      await refreshRun(r.id);
+    } catch (e) { setNotice(String(e)); }
+  };
+
+  const handleAddTask = async () => {
+    if (!runId) return setNotice('请先创建 Run');
+    try {
+      await api.createTask(runId, taskTitle.trim(), taskSpec.trim());
+      setNotice('任务已添加');
+      await refreshRun(runId);
+    } catch (e) { setNotice(String(e)); }
+  };
+
+  const handleDispatch = async () => {
+    if (!runId) return setNotice('请先创建 Run');
+    if (!selectedHarness) return setNotice('请先选择 Harness');
+    const pending = state?.tasks.find((t) => t.status === 'pending');
+    if (!pending) return setNotice('没有待派发的任务');
+    try {
+      await api.startWorker(runId, pending.id, selectedHarness);
+      setNotice(`已派发到 ${selectedHarness}`);
+      await refreshRun(runId);
+    } catch (e) { setNotice(String(e)); }
+  };
+
+  const box: React.CSSProperties = { background: '#FFFFFF', border: `1px solid ${C.pale}` };
+
+  return (
+    <div style={{ minHeight: '100vh', background: C.cream, color: C.ink }}>
+      <div style={{ background: C.navy, color: C.cream, padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0, lineHeight: '60px', fontSize: 18 }}>AI Workbench · 多智能体编排</h2>
+        <div style={{ fontSize: 12 }}>
+          {error ? <Tag theme="danger">{error}</Tag> : <Tag theme="success">API 在线</Tag>}
+          <Button size="small" variant="outline" theme="primary" style={{ marginLeft: 12, borderColor: C.cream }} onClick={() => void loadHarness()}>
+            刷新 Harness
+          </Button>
+        </div>
+      </div>
+
+      <div style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', borderBottom: `1px solid ${C.pale}` }}>
+        <div>
+          <div style={{ fontSize: 11, color: '#5A7186', marginBottom: 4 }}>目标</div>
+          <Input value={objective} onChange={setObjective} style={{ width: 280 }} />
+        </div>
+        <Button theme="primary" onClick={() => void handleCreateRun()}>创建 Run</Button>
+        <div style={{ width: 1, height: 32, background: C.pale, margin: '0 8px' }} />
+        <div>
+          <div style={{ fontSize: 11, color: '#5A7186', marginBottom: 4 }}>任务名</div>
+          <Input value={taskTitle} onChange={setTaskTitle} style={{ width: 130 }} />
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: '#5A7186', marginBottom: 4 }}>任务描述</div>
+          <Input value={taskSpec} onChange={setTaskSpec} style={{ width: 260 }} />
+        </div>
+        <Button variant="outline" onClick={() => void handleAddTask()} disabled={!runId}>添加任务</Button>
+        <Button theme="warning" onClick={() => void handleDispatch()} disabled={!runId || !selectedHarness}>派发到 Harness</Button>
+        {notice && <span style={{ fontSize: 12, color: C.orange }}>{notice}</span>}
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 320px', gap: 12, padding: 16, height: 'calc(100vh - 130px)' }}>
+        <div style={box}><HarnessPanel harnesses={harnesses} selected={selectedHarness} onSelect={setSelectedHarness} /></div>
+        <div style={{ ...box, minWidth: 0 }}><OrchestrationCanvas state={state} /></div>
+        <div style={box}><EventLog events={events} /></div>
+      </div>
+    </div>
   );
 }

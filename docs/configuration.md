@@ -88,6 +88,15 @@
 - **Ark CLI**：`arkcli auth login` 火山 SSO；`arkcli helper` 一键配置到 Claude/Codex。
 - **doubao-tui**：`doubao login --api-key` 或 `ARK_API_KEY` 环境变量；配置在 `~/.doubao/config.toml`。
 
+### 本机已装 CLI 的维护信息
+
+| CLI | 版本 | 安装方式 | 位置 | 备注 |
+|---|---|---|---|---|
+| Kimi Code | 2.9.0 | `npm i -g @moonshot-ai/kimi-code@2.9.0` | `D:\Develop\nodejs\node_global`（已在用户 PATH） | 锁 2.9.0 因最新 2.10.1 需 Node>=24.15，本机 Node 22.23.4。升级 Node 到 24.15+ 后可升 kimi-code。 |
+| Claude Code | 2.1.202 | 全局 npm | 同上 | — |
+
+安装注意：本机 npm 静态 `proxy`/`https-proxy` 指向失效端口，安装时用命令级覆盖 `npm_config_proxy=npm_config_https_proxy=$https_proxy`（环境变量端口动态），不写死 npm 配置。PATH 无需改动 —— npm 全局目录已在用户 PATH。
+
 ## 流程定义（规划）
 
 `config/flows/*.json`，由 UI 拖拽导出，也可由 AI 直接读写。结构：

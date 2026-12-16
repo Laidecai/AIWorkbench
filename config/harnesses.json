@@ -54,7 +54,7 @@
       "loginHint": "~/.kimi-code（OAuth 设备码 /login 登录后缓存凭据）；~/.kimi 为旧版 Python CLI 配置",
       "capabilities": ["chat", "tools", "streaming"],
       "driver": "cli",
-      "notes": "官方 Kimi Code CLI（@moonshot-ai/kimi-code），/login 走 OAuth 设备码，凭据本地缓存，无需 API key。本机已有 ~/.kimi-code 登录态目录但 kimi 未在 PATH：装 CLI 后即 ready。支持 ACP（kimi acp）。"
+      "notes": "官方 Kimi Code CLI（@moonshot-ai/kimi-code），/login 走 OAuth 设备码，凭据本地缓存，无需 API key。本机已全局安装 kimi-code@2.9.0（兼容 Node 22），~/.kimi-code 登录态目录存在，状态 ready。最新版 2.10.1 需 Node>=24.15，本机 Node 22 故锁 2.9.0。支持 ACP（kimi acp）。"
     },
     {
       "id": "workbuddy",

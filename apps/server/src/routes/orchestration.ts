@@ -1,8 +1,20 @@
 import { Router } from 'express';
 import { createRun, createTask, startWorker, getRun } from '../orchestrator/index.js';
 import { getRunEvents } from '../events.js';
+import { db } from '../db.js';
 
 export const orchestrationRouter = Router();
+
+/** 最近 Run 列表（工作台启动时恢复现场）。 */
+orchestrationRouter.get('/runs', (_req, res) => {
+  const rows = db
+    .prepare('SELECT id, objective, status, created_at FROM orchestration_runs ORDER BY updated_at DESC LIMIT 20')
+    .all() as Array<{ id: string; objective: string; status: string; created_at: string }>;
+  res.json({
+    total: rows.length,
+    runs: rows.map((r) => ({ id: r.id, objective: r.objective, status: r.status, createdAt: r.created_at })),
+  });
+});
 
 /** 创建编排 Run（一次多智能体任务）。 */
 orchestrationRouter.post('/runs', (req, res) => {
