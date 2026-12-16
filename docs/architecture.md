@@ -39,6 +39,33 @@ run_id | seq | event_type | payload_json | created_at
 节点类型：LLM、条件分支、MCP 工具、文件解析、RAG 检索、HTTP/Webhook 推送、开始/结束。
 编排结果存为 `config/flows/*.json`（版本化、可 diff、可由 AI 生成和修改）；UI 拖拽后导出到同一格式。
 
+## Harness 发现与并行编排（Phase 2a/2b）
+
+借鉴 Orca / T3 Code 的架构思想，但适配国内 AI 生态的现实差异。
+
+### 关键认知：国内生态与国外不同
+
+国外三巨头（Claude Code / Codex / Gemini CLI）是「**CLI 订阅登录态可直接驱动**」，故 Orca/T3 Code 直接 spawn 官方 CLI、复用订阅、不自造 agent loop。
+国内（千问 / 豆包 / Kimi / WorkBuddy）恰恰相反：**多为桌面客户端 + API key，稳定可驱动的 CLI 少**。因此本项目的 harness 抽象同时支持两种来源：
+
+- `cli-subscription`：本机已登录 CLI（claude-code、codex），spawn 官方 CLI，凭据留在宿主、不读取不转售。
+- `api-key`：`.env.local` 中的 OpenAI-compatible key，走 Phase 1 provider 网关（glm / deepseek / doubao）。
+- `host-agent`：WorkBuddy 宿主，只登记不重复启动。
+- `desktop-client`：仅发现、不驱动（千问桌面端）。
+
+### 安全边界（硬性）
+
+- 发现器只做「路径/可执行是否存在」探测，**绝不读取或输出任何凭据内容**。`config/schemas/harnesses.schema.json` 只允许 `executable`/`pathExists` 两种 detect 类型，从 schema 层面禁止 fileRead/envRead。
+- 真实 CLI worker 只传 prompt，不传密钥；CLI 自行读取宿主登录态。
+
+### 编排模型（Run / Task / Worker）
+
+- **Run**：一次多智能体任务的持久命名空间（objective + status）。
+- **Task**：工作项（spec + depends + status）。
+- **Worker**：一次执行尝试，绑定一个 harness + 一个独立 git worktree（branch `worker/<taskId>`），互不污染。
+- **事件溯源**：意图写入 `orchestration_*` 表，生命周期追加到 `run_events`（run_id = worker.id），可完整回放。
+- **mock 模式**：`AIWB_MOCK=1` 时不启动任何进程，worker 立即产出可预测结果，便于无密钥验证全链路。
+
 ## 数据边界
 
 - `data/`：运行数据，不入库，靠迁移脚本管理结构。

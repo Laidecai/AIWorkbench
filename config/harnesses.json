@@ -1,0 +1,109 @@
+{
+  "$schema": "./schemas/harnesses.schema.json",
+  "version": 1,
+  "notes": "Agent harness 发现配置。编排层只读 capabilities，不硬编码厂商名。detect 规则全部为只读探测：只判断登录态文件是否存在与可执行入口是否可用，绝不读取或输出密钥值。",
+  "sourceKinds": {
+    "cli-subscription": "本机已登录的 CLI 订阅（如 Claude Code / Codex），通过官方 CLI 驱动，不转售 token",
+    "api-key": ".env.local 中的 OpenAI-compatible API key，走 Phase 1 provider 网关",
+    "desktop-client": "仅桌面客户端，无稳定 CLI/协议入口；标记为可发现但不可驱动",
+    "host-agent": "当前 WorkBuddy 宿主 agent 环境本身"
+  },
+  "harnesses": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "sourceKind": "cli-subscription",
+      "enabled": true,
+      "executable": "claude",
+      "detect": [
+        { "type": "executable", "value": "claude" },
+        { "type": "pathExists", "value": "~/.claude" }
+      ],
+      "loginHint": "~/.claude（settings.json / 认证由 CLI 自管）",
+      "capabilities": ["chat", "tools", "worktree", "streaming"],
+      "driver": "cli",
+      "notes": "本机已装 v2.1.202。转售 token 不在本项目范围，仅检测与调度。"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "sourceKind": "cli-subscription",
+      "enabled": true,
+      "executable": "codex",
+      "detect": [
+        { "type": "pathExists", "value": "~/.codex" },
+        { "type": "pathExists", "value": "~/.codex/auth.json" }
+      ],
+      "loginHint": "~/.codex/auth.json（CC Switch 可路由至智谱端点）",
+      "capabilities": ["chat", "tools", "worktree"],
+      "driver": "cli",
+      "notes": "本机为 WindowsApps UWP 安装，auth.json 存在。CLI 路径需在运行时解析，不写死版本化路径。"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "sourceKind": "cli-subscription",
+      "enabled": true,
+      "detect": [
+        { "type": "pathExists", "value": "~/.kimi" },
+        { "type": "pathExists", "value": "~/.kimi/kimi.json" }
+      ],
+      "loginHint": "~/.kimi（config.toml / kimi.json / device_id）",
+      "capabilities": ["chat"],
+      "driver": "unconfirmed",
+      "notes": "本机有配置目录但未发现稳定 CLI 入口，标记 discovered 但 driver=unconfirmed，不尝试驱动。"
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "sourceKind": "host-agent",
+      "enabled": true,
+      "detect": [{ "type": "pathExists", "value": "~/.workbuddy" }],
+      "loginHint": "~/.workbuddy（当前宿主 agent 环境）",
+      "capabilities": ["chat", "tools"],
+      "driver": "host",
+      "notes": "当前 WorkBuddy 会话即为宿主；本层只登记，不尝试从内部再起一个自身实例。"
+    },
+    {
+      "id": "glm",
+      "name": "智谱 GLM",
+      "sourceKind": "api-key",
+      "enabled": true,
+      "driver": "api",
+      "providerRef": "glm",
+      "capabilities": ["chat", "tools"],
+      "notes": "走 Phase 1 provider 网关；密钥来自 .env.local。"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "sourceKind": "api-key",
+      "enabled": true,
+      "driver": "api",
+      "providerRef": "deepseek",
+      "capabilities": ["chat"],
+      "notes": "走 Phase 1 provider 网关。"
+    },
+    {
+      "id": "doubao",
+      "name": "豆包（火山方舟）",
+      "sourceKind": "api-key",
+      "enabled": true,
+      "driver": "api",
+      "providerRef": "doubao",
+      "capabilities": ["chat"],
+      "notes": "桌面端 D:\\Doubao 仅登记；实际驱动走火山方舟 OpenAI-compatible API key。vefaas 是函数计算 CLI，非 AI agent。"
+    },
+    {
+      "id": "qwen",
+      "name": "通义千问",
+      "sourceKind": "desktop-client",
+      "enabled": true,
+      "detect": [{ "type": "pathExists", "value": "~/通义千问" }],
+      "loginHint": "桌面客户端 D:\\通义千问",
+      "capabilities": [],
+      "driver": "none",
+      "notes": "本机为桌面客户端，无稳定 CLI。如需 API 驱动，参照 glm 模式在 providers.json 加一条即可。"
+    }
+  ]
+}

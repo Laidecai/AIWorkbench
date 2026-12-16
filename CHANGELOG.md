@@ -13,6 +13,19 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- Harness 发现层（`config/harnesses.json` + schema）：只读探测本机 agent 登录态，脱敏输出 capabilities，schema 层面禁止读取凭据内容。
+- 双驱动来源：CLI 订阅态（claude-code / codex，spawn 官方 CLI 复用登录态）与 API key 态（走 Phase 1 provider 网关）；WorkBuddy 宿主登记、豆包/千问桌面端仅发现。
+- 并行编排 Run/Task/Worker 模型，每个 worker 独立 git worktree，追加式事件回放（迁移 002，schemaVersion 2）。
+- mock 模式无密钥验证全链路。
+
+### Changed
+
+- 架构文档补充「国内生态 vs 国外三巨头」差异与两种驱动来源的设计决策。
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

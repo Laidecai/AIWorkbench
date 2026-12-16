@@ -32,6 +32,8 @@ function validate(jsonRel, schemaRel) {
 
 const app = validate('config/app.json', 'config/schemas/app.schema.json');
 const providers = validate('config/providers.json', 'config/schemas/providers.schema.json');
+validate('config/harnesses.json', 'config/schemas/harnesses.schema.json');
+validate('config/pricing.json', 'config/schemas/pricing.schema.json');
 
 const envPath = join(ROOT, '.env.local');
 const envKeys = new Set();

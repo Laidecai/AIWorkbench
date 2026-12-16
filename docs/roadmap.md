@@ -21,7 +21,17 @@
 
 ## Phase 2 — 可视化编排
 
+### 2a/2b — Harness 发现与并行编排（后端，完成）
+
+- [x] harness 发现层：扫描本机 agent 登录态，只读脱敏，输出 capabilities（`config/harnesses.json`）
+- [x] 两种驱动来源：CLI 订阅态（claude/codex）+ API key 态（glm/deepseek/doubao）
+- [x] Run/Task/Worker 编排模型 + git worktree 隔离（迁移 002，schemaVersion 2）
+- [x] mock 模式并行验证 + 追加式事件回放
+
+### 2c — 前端可视化（待做）
+
 - [ ] React Flow 画布与节点面板
+- [ ] harness 发现清单与并行 worker 状态面板
 - [ ] LLM / 分支 / 工具 / RAG / 推送节点
 - [ ] 流程定义 JSON 双向同步
 - [ ] 节点实时日志与结果导出

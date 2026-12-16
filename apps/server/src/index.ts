@@ -6,6 +6,8 @@ import { healthRouter } from './routes/health.js';
 import { providersRouter } from './routes/providers.js';
 import { chatRouter } from './routes/chat.js';
 import { sessionsRouter } from './routes/sessions.js';
+import { harnessRouter } from './routes/harness.js';
+import { orchestrationRouter } from './routes/orchestration.js';
 import { isMockMode } from './providers/chat.js';
 
 const cfg = loadAppConfig();
@@ -21,6 +23,8 @@ app.use('/api/health', healthRouter);
 app.use('/api/providers', providersRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/sessions', sessionsRouter);
+app.use('/api/harness', harnessRouter);
+app.use('/api/orchestration', orchestrationRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });

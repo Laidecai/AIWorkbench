@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiworkbench.local/schemas/harnesses.schema.json",
+  "title": "AI Workbench Harness Discovery Config",
+  "description": "Agent harness 发现契约。所有 detect 规则只读且只判断存在性，禁止任何读取密钥内容的规则类型。",
+  "type": "object",
+  "required": ["version", "harnesses"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "notes": { "type": "string" },
+    "sourceKinds": { "type": "object", "additionalProperties": { "type": "string" } },
+    "harnesses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/harness" }
+    }
+  },
+  "$defs": {
+    "detectRule": {
+      "type": "object",
+      "required": ["type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["executable", "pathExists"],
+          "description": "仅允许存在性探测，禁止 fileRead/envRead 等可能触及密钥的类型"
+        },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "required": ["id", "name", "sourceKind", "enabled", "driver", "capabilities"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string" },
+        "sourceKind": {
+          "type": "string",
+          "enum": ["cli-subscription", "api-key", "desktop-client", "host-agent"]
+        },
+        "enabled": { "type": "boolean" },
+        "executable": { "type": "string" },
+        "providerRef": { "type": "string" },
+        "detect": { "type": "array", "items": { "$ref": "#/$defs/detectRule" } },
+        "loginHint": { "type": "string", "description": "仅路径提示，不含任何凭据值" },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["chat", "tools", "worktree", "streaming"] }
+        },
+        "driver": {
+          "type": "string",
+          "enum": ["cli", "api", "host", "none", "unconfirmed"]
+        },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

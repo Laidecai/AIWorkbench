@@ -56,4 +56,12 @@ Conventional Commits：`feat: ...` / `fix: ...` / `docs: ...` / `chore: ...` / `
 
 ## 7. 当前阶段
 
-基础建设阶段：配置层、安全边界、AI 契约、最小服务骨架。功能实现按 `docs/roadmap.md` 分阶段推进，不要一次性铺开。
+Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` 分阶段推进，不要一次性铺开。
+
+## 8. Harness 与编排的额外约定
+
+- 新增 agent harness 改 `config/harnesses.json`，不改发现器代码；detect 只允许 `executable` / `pathExists`，**禁止任何读取凭据内容的规则**（schema 已强制）。
+- 发现器输出只含状态与 capabilities，不含密钥；`loginHint` 只能是路径提示。
+- 编排遵循「意图先提交、副作用后置」：命令写 `orchestration_*` 表 + 追加 `run_events`，真实 CLI 启动在提交后进行。
+- worker 事件以 worker.id 作为事件流 run_id；回放时按 worker 列表逐个取。
+- 国内 agent 多为桌面端 + API key，不能照搬国外「直接驱动 CLI」假设；优先走 Phase 1 provider 网关。
