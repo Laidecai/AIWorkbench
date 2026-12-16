@@ -99,3 +99,10 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - 通知渠道 webhook URL 只存 env 变量名（webhook_env），值从进程环境读；mock 模式只记意图不发请求。
 - alert_events 是 append-only：不设指向 alert_rules 的外键，规则删除后历史必须完整保留（迁移 006）。
 - 指标全部从现有表只读派生（flow_runs / job_queue / usage_records / alert_events），不落额外指标表；按天时序无数据补零。
+
+## 13. Provider 密钥入口的额外约定
+
+- 前端「添加密钥」仅把密钥值发到 `PUT /api/keys/:id`，响应只含 `{providerId, envKey, configured}`，**绝不回显密钥本体**。
+- 后端把密钥写入 `.env.local`（已 gitignore），并同步 `process.env[envKey]` 使 harness 状态即时从「待配密钥」变「就绪」。密钥不写数据库、不写事件日志、不写任何响应。
+- envKey 必须在配置声明的白名单内（`^[A-Z][A-Z0-9_]*$`），拒绝换行注入与未知 provider；删除用空字符串 key。
+- 前端密钥只在密码输入框里短暂存在，提交后立即清空，不持久化到组件 state、不写 localStorage。

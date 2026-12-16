@@ -111,6 +111,14 @@ export const api = {
   mcpServers: () => req<{
     servers: Array<{ id: string; name: string; enabled: boolean; command: string }>;
   }>('/api/mcp/servers'),
+
+  // Provider 密钥管理（密钥只写后端 .env.local，前端不持久化）
+  keyProviders: () => req<{
+    providers: Array<{ id: string; name: string; envKey: string; configured: boolean }>;
+  }>('/api/keys/providers'),
+  setProviderKey: (id: string, key: string) => req<{
+    providerId: string; envKey: string; configured: boolean;
+  }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ key }) }),
   mcpTools: (serverId: string) => req<{
     serverId: string; tools: Array<{ name: string; description?: string }>;
   }>(`/api/mcp/servers/${encodeURIComponent(serverId)}/tools`),

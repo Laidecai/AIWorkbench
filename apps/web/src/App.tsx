@@ -166,7 +166,14 @@ export default function App() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 320px', gap: 12, padding: 16, height: 'calc(100vh - 130px)' }}>
-        <div style={box}><HarnessPanel harnesses={harnesses} selected={selectedHarness} onSelect={setSelectedHarness} /></div>
+        <div style={box}>
+          <HarnessPanel
+            harnesses={harnesses}
+            selected={selectedHarness}
+            onSelect={setSelectedHarness}
+            onKeySaved={loadHarness}
+          />
+        </div>
         <div style={{ ...box, minWidth: 0 }}><OrchestrationCanvas state={state} /></div>
         <div style={box}><EventLog events={events} /></div>
       </div>

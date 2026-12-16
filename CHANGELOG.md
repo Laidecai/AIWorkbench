@@ -13,6 +13,17 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.8.1] - 2026-12-16
+
+### Added
+
+- 前端「添加密钥」入口：在 Agent Harness 列表中为 API Key 类 provider 提供内联密钥输入（密码框），保存后即时刷新状态（待配密钥 → 就绪）。
+- 后端 `PUT /api/keys/:id`：密钥写入 `.env.local` 并同步进程环境，响应不含密钥本体；envKey 白名单 + 换行注入防护，空字符串删除。`GET /api/keys/providers` 返回各 provider 配置状态（不含密钥值）。
+
+### Security
+
+- 密钥不入库、不写事件、不回显、不持久化到前端；`.env.local` 保持 gitignore。
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
