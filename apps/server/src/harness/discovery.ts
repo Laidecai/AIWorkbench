@@ -49,6 +49,7 @@ export interface DiscoveredHarness {
   capabilities: Capability[];
   status: 'ready' | 'discovered' | 'unavailable';
   detected: Record<string, boolean>;
+  providerRef?: string;
   executable?: string;
   cliPromptArg?: string;
   loginHint?: string;
@@ -121,6 +122,7 @@ export function discoverHarnesses(): DiscoveredHarness[] {
       capabilities: h.capabilities,
       status,
       detected,
+      ...(h.providerRef ? { providerRef: h.providerRef } : {}),
       ...(h.executable ? { executable: h.executable } : {}),
       ...(h.cliPromptArg ? { cliPromptArg: h.cliPromptArg } : {}),
       ...(h.loginHint ? { loginHint: h.loginHint } : {}),

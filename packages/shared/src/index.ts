@@ -113,6 +113,7 @@ export interface DiscoveredHarness {
   capabilities: string[];
   status: HarnessStatus;
   detected: Record<string, boolean>;
+  providerRef?: string;
   executable?: string;
   cliPromptArg?: string;
   loginHint?: string;

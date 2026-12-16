@@ -13,6 +13,14 @@ All notable changes to this project are documented here. Format follows Keep a C
 - AI 修改契约 `AGENTS.md`，架构/配置/路线图文档。
 - 最小服务骨架：Express API + React/Vite/TDesign 前端 + SQLite 事件表结构（待填充）。
 
+## [0.8.2] - 2026-12-16
+
+### Fixed
+
+- API 驱动的 worker 此前只登记 `[delegated]` 意图就假完成，从未真正调用 LLM，导致「填了密钥却看不到工作」。现改为真正调用 provider 网关：回复文本、模型、token 用量与费用写入 worker 事件（可回放可审计），调用失败标记 failed 并写脱敏错误，绝不假成功。
+- `DiscoveredHarness` 补充 `providerRef` 字段（发现器此前丢弃了该配置），供 api worker 定位 provider。
+- 不支持的驱动类型（host/none/unconfirmed）不再假完成，保留 starting 并写不支持事件。
+
 ## [0.8.1] - 2026-12-16
 
 ### Added

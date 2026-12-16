@@ -106,3 +106,9 @@ Phase 2：harness 发现 + 并行编排已实现。功能按 `docs/roadmap.md` �
 - 后端把密钥写入 `.env.local`（已 gitignore），并同步 `process.env[envKey]` 使 harness 状态即时从「待配密钥」变「就绪」。密钥不写数据库、不写事件日志、不写任何响应。
 - envKey 必须在配置声明的白名单内（`^[A-Z][A-Z0-9_]*$`），拒绝换行注入与未知 provider；删除用空字符串 key。
 - 前端密钥只在密码输入框里短暂存在，提交后立即清空，不持久化到组件 state、不写 localStorage。
+
+## 14. API 驱动 worker 的额外约定
+
+- `driver=api` 的 harness 必须真正调用 provider 网关（`chatOnce`），用 `harness.providerRef` 定位 provider；禁止只登记 `[delegated]` 意图就假完成。
+- 回复文本、model、usage、cost 写入 worker 的 `llm/result` 事件（run_id = worker.id）；usage 记入 usage_records。密钥不写事件。
+- 调用失败写脱敏错误并标记 worker failed，绝不假成功；不支持的驱动类型保留 starting 并写不支持事件。

@@ -12,8 +12,8 @@ import type { Capability, DiscoveredHarness } from '../harness/discovery.js';
 import { discoverHarnesses } from '../harness/discovery.js';
 import { db } from '../db.js';
 import { appendEvent } from '../events.js';
-import { isMockMode } from '../providers/chat.js';
-import { ROOT } from '../config.js';
+import { isMockMode, chatOnce } from '../providers/chat.js';
+import { loadProviders, ROOT } from '../config.js';
 
 export interface RunInfo {
   id: string;
@@ -164,10 +164,18 @@ export function startWorker(runId: string, taskId: string, harnessId: string): S
     worker.status = 'completed';
   } else if (harness.driver === 'cli') {
     launchCliWorker(worker, harness, task.spec);
+  } else if (harness.driver === 'api') {
+    // api 驱动：真正调用 provider 网关，回复文本/用量写入 worker 事件，可回放可审计。
+    launchApiWorker(worker, harness, task.title, task.spec);
   } else {
-    // api 驱动已由 Phase 1 provider 网关覆盖，此处登记为委托执行，不重复实现。
-    finishWorker(id, runId, taskId, `[delegated] ${harnessId} 交由 provider 网关执行`, 0);
-    worker.status = 'completed';
+    // host/none/unconfirmed：只登记，不假完成——保留 starting 并说明原因，避免误导。
+    appendEvent(id, 'run/error', {
+      kind: 'worker-unsupported', runId, taskId, harnessId, driver: harness.driver,
+      message: `harness ${harnessId} 的驱动类型 ${harness.driver} 暂不可执行`,
+    });
+    worker.status = 'starting';
+    db.prepare('UPDATE orchestration_workers SET status=?, updated_at=? WHERE id=?')
+      .run('starting', now(), id);
   }
 
   return { worker, accepted: true };
@@ -184,6 +192,67 @@ function finishWorker(id: string, runId: string, taskId: string, output: string,
     taskId,
     output,
     exitCode: code,
+  });
+}
+
+/**
+ * 真实 API worker：通过 provider 网关调用 LLM，回复文本/用量/费用写入 worker 事件。
+ * harness.providerRef 指向 provider id；不在此处读密钥，chatOnce 从 process.env 读取。
+ * 失败时写脱敏错误并标记 failed，绝不假完成。
+ */
+function launchApiWorker(
+  worker: WorkerInfo,
+  harness: DiscoveredHarness,
+  taskTitle: string,
+  taskSpec: string,
+): void {
+  const providerId = harness.providerRef;
+  if (!providerId) {
+    finishWorker(worker.id, worker.runId, worker.taskId, `harness ${harness.id} 未配置 providerRef`, 1);
+    return;
+  }
+  const provider = loadProviders().find((p) => p.id === providerId);
+  if (!provider) {
+    finishWorker(worker.id, worker.runId, worker.taskId, `provider ${providerId} 不存在`, 1);
+    return;
+  }
+
+  appendEvent(worker.id, 'node/start', {
+    kind: 'worker-api-call', runId: worker.runId, taskId: worker.taskId,
+    harnessId: harness.id, providerId, model: provider.defaultModel,
+  });
+
+  // 构造 user prompt：任务标题 + 规格，让真实模型有明确输入
+  const prompt = `任务：${taskTitle}\n\n要求：${taskSpec}`;
+  void chatOnce(provider, {
+    sessionId: worker.id,
+    providerId,
+    messages: [{ role: 'user', content: prompt }],
+  }).then((resp) => {
+    // 用量记录（与 chat 路由一致）
+    db.prepare(
+      `INSERT INTO usage_records
+        (run_id, provider_id, model, prompt_tokens, completion_tokens, cost_estimate, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      resp.runId, resp.providerId, resp.model,
+      resp.usage.promptTokens, resp.usage.completionTokens,
+      resp.cost.known ? resp.cost.amount : 0, resp.createdAt,
+    );
+    // 真实回复写入事件（不含密钥）；finishWorker 负责状态 + worker-result 事件
+    appendEvent(worker.id, 'llm/result', {
+      kind: 'worker-api-result', runId: worker.runId, taskId: worker.taskId,
+      providerId, model: resp.model, text: resp.text,
+      usage: resp.usage, cost: resp.cost, mock: resp.mock,
+    });
+    finishWorker(worker.id, worker.runId, worker.taskId, resp.text, 0);
+  }).catch((e: Error) => {
+    // chatOnce 的错误已脱敏（不含密钥），直接写入
+    appendEvent(worker.id, 'run/error', {
+      kind: 'worker-api-error', runId: worker.runId, taskId: worker.taskId,
+      providerId, message: e.message.slice(0, 300),
+    });
+    finishWorker(worker.id, worker.runId, worker.taskId, `调用失败：${e.message.slice(0, 200)}`, 1);
   });
 }
 
