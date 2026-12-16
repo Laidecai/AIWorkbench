@@ -17,6 +17,15 @@
 - SSH 密钥：`~/.ssh/id_ed25519_aiworkbench`（ed25519，注释 `aiworkbench@laidecai-github`），公钥已登记到 GitHub 账户。
 - 本地与远程 HEAD 一致（`d10c01c`）。
 
+## 启动说明
+
+```bash
+cd /d/AIWorkbench
+pnpm dev        # 一条命令同时起 API(:3780) 与 Web(:5180)
+```
+
+**注意**：`apps/server` 的 `dev` 脚本用 `tsx src/index.ts`（非 watch 模式）。原因是本机 pnpm 11 的 `--parallel` 与 `tsx watch` 组合会导致后端进程挂起、不监听端口（前端正常但报「后端未连接 / TypeError: Failed to fetch」）。若需后端热重载，单独在 `apps/server` 目录运行 `pnpm dev:watch`（会占 3780，此时不要同时跑 root 的 `pnpm dev`）。
+
 ## 日常推送（SSH，首选）
 
 ```bash
